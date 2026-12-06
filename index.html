@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MySite — Игры</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1507,7 +1507,31 @@ body {
 }
 </style>
 
-<style id="WEATHER_BACKGROUND">body{transition:background 1.2s ease,background-color 1.2s ease;background:#172033}.weather-rain,.weather-snow{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}.weather-drop{position:absolute;top:-30px;width:2px;height:22px;background:#9bdcffaa;animation:weatherFall linear infinite}.weather-flake{position:absolute;top:-20px;color:#fff9;font-size:18px;animation:weatherSnow linear infinite}@keyframes weatherFall{to{transform:translateY(110vh)}}@keyframes weatherSnow{to{transform:translateY(110vh) rotate(360deg)}}body.weather-sunny{background:linear-gradient(135deg,#4facfe,#00c6ff)}body.weather-cloudy{background:linear-gradient(135deg,#536976,#292e49)}body.weather-rain{background:linear-gradient(135deg,#203a43,#2c5364)}body.weather-snow{background:linear-gradient(135deg,#667db6,#0082c8)}body.weather-storm{background:linear-gradient(135deg,#141e30,#243b55)}body.weather-night{background:linear-gradient(135deg,#020617,#172554)}</style><script>async function updateWeatherBackground(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=44.9521&longitude=34.1024&current=weather_code,is_day&timezone=auto");const d=await r.json();const c=d.current.weather_code,day=d.current.is_day;document.body.classList.remove("weather-sunny","weather-cloudy","weather-rain","weather-snow","weather-storm","weather-night");if(!day){document.body.classList.add("weather-night");return}if(c===0||c===1){document.body.classList.add("weather-sunny")}else if(c===2||c===3||c===45||c===48){document.body.classList.add("weather-cloudy")}else if(c>=51&&c<=67||c>=80&&c<=82){document.body.classList.add("weather-rain")}else if(c>=71&&c<=77||c>=85&&c<=86){document.body.classList.add("weather-snow")}else if(c>=95){document.body.classList.add("weather-storm")}else{document.body.classList.add("weather-cloudy")}}catch(e){console.log("Погода недоступна")}}updateWeatherBackground();setInterval(updateWeatherBackground,900000);</script></head>
+<style id="WEATHER_BACKGROUND">body{transition:background 1.2s ease,background-color 1.2s ease;background:#172033}.weather-rain,.weather-snow{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}.weather-drop{position:absolute;top:-30px;width:2px;height:22px;background:#9bdcffaa;animation:weatherFall linear infinite}.weather-flake{position:absolute;top:-20px;color:#fff9;font-size:18px;animation:weatherSnow linear infinite}@keyframes weatherFall{to{transform:translateY(110vh)}}@keyframes weatherSnow{to{transform:translateY(110vh) rotate(360deg)}}body.weather-sunny{background:linear-gradient(135deg,#4facfe,#00c6ff)}body.weather-cloudy{background:linear-gradient(135deg,#536976,#292e49)}body.weather-rain{background:linear-gradient(135deg,#203a43,#2c5364)}body.weather-snow{background:linear-gradient(135deg,#667db6,#0082c8)}body.weather-storm{background:linear-gradient(135deg,#141e30,#243b55)}body.weather-night{background:linear-gradient(135deg,#020617,#172554)}</style><script>async function updateWeatherBackground(){try{const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=44.9521&longitude=34.1024&current=weather_code,is_day&timezone=auto");const d=await r.json();const c=d.current.weather_code,day=d.current.is_day;document.body.classList.remove("weather-sunny","weather-cloudy","weather-rain","weather-snow","weather-storm","weather-night");if(!day){document.body.classList.add("weather-night");return}if(c===0||c===1){document.body.classList.add("weather-sunny")}else if(c===2||c===3||c===45||c===48){document.body.classList.add("weather-cloudy")}else if(c>=51&&c<=67||c>=80&&c<=82){document.body.classList.add("weather-rain")}else if(c>=71&&c<=77||c>=85&&c<=86){document.body.classList.add("weather-snow")}else if(c>=95){document.body.classList.add("weather-storm")}else{document.body.classList.add("weather-cloudy")}}catch(e){console.log("Погода недоступна")}}updateWeatherBackground();setInterval(updateWeatherBackground,900000);</script><style id="site-visual-refresh">
+body {font-family:system-ui,-apple-system,sans-serif;background:#0d0d0f;color:#f2f2f5}
+body>header {padding-block:16px;border-bottom:1px solid #303036;gap:14px;flex-wrap:wrap}
+body>header nav {display:flex;flex-wrap:wrap;gap:10px 18px}
+body>header nav a {margin-left:0}
+main .hero {min-height:0;padding:clamp(52px,10vw,130px) 20px}
+main .hero #handwritingText {
+  margin:0;
+  font:700 clamp(46px,8vw,96px)/1.04 system-ui,-apple-system,sans-serif;
+  letter-spacing:-.055em;
+  text-shadow:none;
+}
+main .hero .handwriting-button {background:#ffdb33;color:#111;box-shadow:none;border-radius:12px}
+main .hero .writing-cursor {height:clamp(36px,6vw,78px)}
+@media(prefers-reduced-motion:reduce) {
+  main .hero .writing-cursor {display:none}
+  main .hero #handwritingText, main .hero .handwriting-button {animation:none!important;clip-path:none;opacity:1}
+  main .handwriting-hero::before {animation:none}
+}
+main .hero p {color:#b4b4bc;font-size:clamp(16px,2vw,21px)}
+main .cards {gap:16px}
+main .cards .card {border:1px solid #303036;border-radius:15px;box-shadow:none}
+main :is(a,button,input):focus-visible {outline:2px solid #ffdb33;outline-offset:3px}
+</style>
+</head>
 <body>
 <header><div class="logo">🚀 MySite</div><nav><a href="#">Главная</a><a href="#about">Обо мне</a><a href="#games">Игры</a><a href="#contact">Контакты</a></nav></header>
 <main>
@@ -1516,12 +1540,8 @@ body {
 <section class="hero handwriting-hero">
   <div class="handwriting-wrap">
     <div class="handwriting-line">
-      <span id="handwritingText">Привет</span><span class="writing-cursor"></span>
+      <h1 id="handwritingText">Привет</h1><span class="writing-cursor" aria-hidden="true"></span>
     </div>
-
-    <p class="handwriting-subtitle">
-
-    </p>
 
     <a class="button handwriting-button" href="#games">
       Играть 🎮
