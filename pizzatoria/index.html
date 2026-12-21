@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcf9f2">
   <title>Пиццатория — семейный ресторан в Симферополе</title>
-  <meta name="description" content="Меню Пиццатории в Симферополе. Пицца, домашняя паста, равиоли и десерты. Заказ на самовывоз с ул. Маршала Жукова, 2. Ежедневно с 10:00 до 23:00.">
+  <meta name="description" content="Меню Пиццатории в Симферополе. Пицца, домашняя паста, равиоли и десерты. Заявки на столик и самовывоз с ул. Маршала Жукова, 2. Ежедневно с 10:00 до 23:00.">
   <link rel="icon" href="slice.svg">
   <link rel="preload" href="fonts/Vollkorn900.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="menu.js?v=3"></script><script defer src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="menu.js?v=4"></script><script defer src="booking.js?v=4"></script>
+  <script defer src="app.js?v=4"></script><script defer src="checkout.js?v=4"></script>
+  <link rel="stylesheet" href="checkout.css?v=4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -61,7 +63,10 @@
         <a href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>Симферополь, ул. Маршала Жукова, 2</a>
         <span><svg><use href="#clock"/></svg>Ежедневно с 10:00 до 23:00</span>
       </div>
-      <a href="#menu" class="pill menu-go">Смотреть меню <svg class="down"><use href="#arrow"/></svg></a>
+      <div class="hero-orders">
+        <a href="#menu" class="pill menu-go">Смотреть меню <svg class="down"><use href="#arrow"/></svg></a>
+        <button type="button" class="choose-table" data-reserve>Выбрать столик</button>
+      </div>
     </div>
     <div class="slider-controls">
       <div class="dots" aria-label="Выбор фотографии"></div>
@@ -89,8 +94,8 @@
     <div>
       <h2>О ресторане</h2>
       <p>«Пиццатория» — семейный ресторан итальянской кухни в Симферополе. Готовим домашнюю пасту, равиоли и лазанью. Для большой компании можно выбрать несколько пицц диаметром 30 см и добавить к каждой любимые ингредиенты.</p>
-      <p>Для маленьких гостей есть детское меню и игровая комната. В тёплое время года открыта летняя веранда.</p>
-      <button class="text-link" id="pickup">Как заказать с собой <svg><use href="#arrow"/></svg></button>
+      <p>Для маленьких гостей есть детское меню и игровая комната. В тёплое время года можно запросить столик на веранде.</p>
+      <button class="text-link" id="pickup">Как заказать <svg><use href="#arrow"/></svg></button>
     </div>
   </div>
 </section>

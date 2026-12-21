@@ -80,7 +80,7 @@ function countCart() {
   $('#count').textContent = n;
   $('#cart').setAttribute('aria-label','Корзина, товаров: '+n);
 }
-let subcategory='', category = 0, mode='', comment='', page=0, gallery=[];
+let subcategory='', category = 0, mode='', page=0, gallery=[];
 const search = $('input[type=search]');
 const modal = $('#modal');
 const dialog = $('dialog');
@@ -221,7 +221,7 @@ function show(next) {
 dialog.addEventListener('close',()=>{mode='';modal.innerHTML=''});
 $('.close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{
-  if(e.target!==dialog)return;
+  if(e.target!==dialog||$('.close').disabled)return;
   const r=dialog.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
 });
@@ -296,80 +296,46 @@ document.addEventListener('click',e=>{
     persist();
   }
 });
+function cartEntries() {
+  return [...cart].map(([key,n])=>[byKey.get(key),n]);
+}
 function order() {
-  let total=0;
-  const lines=['Здравствуйте! Хочу заказать с собой в Пиццатории на ул. Маршала Жукова, 2:'];
-  for(const [key,n] of cart) {
-    const item=byKey.get(key);
-    total+=n*item.price;
-    lines.push('• '+item.group+' / '+item.name+(item.additions?' (добавки на каждую: '+item.additions+')':'')+' × '+n+' — '+rub(item.price*n));
-  }
-  lines.push('Предварительно: '+rub(total));
-  if(comment.trim())lines.push('Комментарий: '+comment.trim());
-  lines.push('Подтвердите, пожалуйста, заказ, сумму и время самовывоза.');
-  return {total,message:lines.join('\n')};
-}
-function syncOrder() {
-  $('#send').href='https://wa.me/'+tel.slice(1)+'?text='+encodeURIComponent(order().message);
-  if($("#copy"))$("#copy").textContent="Скопировать заказ";else $("#copyFallback").value=order().message;
-}
-async function copyOrder(){
-  const text=order().message;
-  try {
-    await navigator.clipboard.writeText(text);
-    if($("#copy"))$("#copy").textContent='Заказ скопирован';
-  }catch{
-    const area=document.createElement('textarea');
-    area.readOnly=true;area.id="copyFallback";
-    area.setAttribute('aria-label','Текст заказа');
-    area.value=text;
-    $('#copy').replaceWith(area);
-    area.select();
-    try{document.execCommand('copy')}catch{}
-  }
+  return {total:cartEntries().reduce((sum,[i,n])=>sum+i.price*n,0)};
 }
 function renderCart() {
-  const heading='<h2 id="modal-heading">Корзина</h2>';
-  if(!cart.size){
-    comment='';
-    modal.innerHTML=heading+'<div class="empty">'+svg('bag')+'<h3>В корзине пока пусто</h3><p>Добавьте блюда для самовывоза с ул. Маршала Жукова, 2.</p><button class="pill" data-reset>Смотреть меню</button></div>';
-    return;
-  }
-  const scroll=dialog.scrollTop;
-  const rows=[...cart].map(([key,n])=>{
-    const item=byKey.get(key);
-    return `<div class="line" data-id="${item.id}">
+  const pos=dialog.scrollTop;
+  const rows=cartEntries().map(([item,n])=>
+    `<div class="line" data-id="${item.id}">
     ${dishPhoto(item,'cart-photo')}
-    <div class="title"><strong>${item.name}</strong>${item.additions?'<small>+ '+item.additions+'</small>':''}<small>${rub(item.price*n)}</small></div>${quantity(item)}</div>`;
-  }).join('');
-  modal.innerHTML=heading+`<p class="small">Самовывоз · ул. Маршала Жукова, 2</p>${rows}
-  <div class="summary"><span>Предварительно</span><span>${rub(order().total)}</span></div>
-  <label>Комментарий к заказу<textarea maxlength="350" rows="2" placeholder="Например, заберу к 18:30"></textarea></label>
-  <p class="small">Цены по меню от 01.02.2025. Отправьте готовое сообщение в WhatsApp. Дождитесь ответа ресторана с итоговой суммой и временем самовывоза.</p>
-  <a id="send" class="pill send" target="_blank" rel="noopener">Заказать в WhatsApp ${svg('arrow')}</a>
-  <div class="links"><button id="copy">Скопировать заказ</button><a href="tel:${tel}">Позвонить в ресторан</a></div>
-  <button class="clear">Очистить корзину</button>`;
-  const input=$('#modal textarea');
-  input.value=comment;
-  input.oninput=()=>{comment=input.value;syncOrder()};
-  $('#copy').onclick=copyOrder;
-  $('.clear').onclick=()=>{
+    <div class="title"><strong>${item.name}</strong>${item.additions?'<small>+ '+item.additions+'</small>':''}<small>${rub(item.price*n)}</small></div>${quantity(item)}</div>`
+  ).join('');
+  modal.innerHTML='<h2 id="modal-heading">Корзина</h2>'+(cart.size?
+    rows+`<div class="summary"><span>Предварительно</span><span>${rub(order().total)}</span></div>
+    <p class="small">Можно выбрать столик и время визита или забрать заказ с собой.</p>
+    <button class="pill" data-reserve>Выбрать столик</button>
+    <button class="pill outline" data-takeaway>Оформить самовывоз</button>
+    <button class="clear">Очистить корзину</button>`:
+    `<div class="empty">${svg('bag')}<h3>В корзине пока пусто</h3>
+    <button class="pill" data-reset>Смотреть меню</button>
+    <button class="text-link" data-reserve>Выбрать столик без предзаказа</button></div>`);
+  if(cart.size) $('.clear').onclick=()=>{
     modal.innerHTML='<h2 id="modal-heading">Очистить корзину?</h2><button class="pill" id="cancel">Оставить блюда</button><button class="text-link" id="confirm">Удалить все блюда</button>';
     $('#cancel').onclick=renderCart;
     $('#confirm').onclick=()=>{cart.clear();persist();renderCart();renderMenu();countCart()};
   };
-  syncOrder();
-  dialog.scrollTop=scroll;
+  if(mode==='cart')dialog.scrollTop=pos;
 }
 function openCart(){renderCart();show('cart')}
 $('#cart').onclick=openCart;
 $('#how').onclick=$('#pickup').onclick=()=>{
-  modal.innerHTML=`<div class="help"><h2 id="modal-heading">Заказ с собой</h2>
-  <p>Выберите блюда, откройте корзину и укажите в комментарии, когда хотите забрать заказ.</p>
-  <p>Нажмите «Заказать в WhatsApp» и отправьте сообщение. Ресторан подтвердит наличие, стоимость и время выдачи. Заказ также можно оформить по телефону.</p>
+  modal.innerHTML=`<div class="help"><h2 id="modal-heading">Как заказать</h2>
+  <p>Выберите на фото место в зале или на сезонной веранде. Укажите дату, время и число гостей. Блюда можно добавить заранее или выбрать на месте.</p>
+  <p>Чтобы забрать заказ с собой, добавьте блюда в корзину и выберите самовывоз. Доставки нет.</p>
+  <p>Дождитесь подтверждения от ресторана. Уточнить наличие блюд и свободных мест можно по телефону.</p>
   <p>Симферополь, ул. Маршала Жукова, 2<br>Ежедневно с 10:00 до 23:00</p>
   <a class="text-link" href="tel:${tel}">${svg('phone')} +7 (978) 680-78-78</a>
-  <button class="pill" ${cart.size?'data-cart>Открыть корзину':'data-reset>Выбрать блюда'}</button></div>`;
+  <button class="pill" data-reserve>Выбрать столик</button>
+  <button class="pill outline" ${cart.size?'data-cart>Открыть корзину':'data-reset>Смотреть меню'}</button></div>`;
   show('help');
 };
 function changePhoto(delta){
@@ -385,7 +351,7 @@ function changePhoto(delta){
 function openGallery(data){
   gallery=data;page=0;changePhoto(0);show('gallery');
 }
-$('.room').onclick=()=>openGallery([[3,'Зал'],[42,'Веранда'],[36,'Веранда'],[41,'Бар'],[97,'Вход']]);
+$('.room').onclick=()=>openGallery([[3,'Зал'],[38,'Столики в зале'],[37,'У окна'],[42,'Веранда'],[36,'Веранда'],[41,'Бар'],[97,'Вход']]);
 const albumTitles=['Обложка','О кафе','Классическая пицца','Фирменная пицца','Добавки','Холодные закуски','Горячие закуски','Супы','Салаты','Паста','Равиоли и лазанья','Горячие блюда','Детское и гарниры','Десерты','Кофе','Чай и какао','Напитки','Контакты'];
 $('#paper').onclick=()=>openGallery(albumTitles.map((title,i)=>['tg'+(165+i),title]));
 document.addEventListener('keydown',e=>{
