@@ -1,6 +1,6 @@
 'use strict';
 // A direct submission URL is configured only for a public intake service.
-const intakeURL = '';
+const intakeURL = 'https://pizzatoria-admin-production.up.railway.app/api/requests';
 const visitDraft = {seat:'window',guests:2,name:'',phone:'',note:'',date:'',time:'',chair:false};
 let sending=false;
 const escapeText = text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -12,7 +12,7 @@ function bookingData(kind){
     name:visitDraft.name.trim(),phone:visitDraft.phone.replace(/[^+0-9]/g,''),
     guests:visit?visitDraft.guests:0,chair:visit&&visitDraft.chair,seat:visit?visitDraft.seat:'',
     note:visitDraft.note.trim().replace(/\s+/g,' '),
-    food:cartEntries().map(([i,count])=>({label:lineLabel(i),price:i.price,count})),
+    food:cartEntries().map(([i,count])=>({key:i.key,label:lineLabel(i),price:i.price,count})),
     total:order().total,consent:true};
 }
 function seatView(){
@@ -80,9 +80,9 @@ function editReservation(kind){
       <label class="tick consent"><input name="consent" type="checkbox" required>
         <span>Согласен на обработку имени, телефона и деталей заявки для связи со мной и оформления заказа.</span>
       </label>
-      <p class="hint">${intakeURL?'Заявка будет передана администратору через Sites.':'На следующем шаге отправьте текст в WhatsApp.'} ${visit?'Бронь действует только после ответа ресторана.':'Дождитесь подтверждения времени выдачи.'}</p>
+      <p class="hint">Отправим заявку администратору ресторана. ${visit?'Бронь действует только после ответа ресторана.':'Дождитесь подтверждения времени выдачи.'}</p>
       <p id="problem" role="alert"></p>
-      <button type="submit" class="pill" id="submit-order">${intakeURL?'Отправить заявку':'Подготовить заявку'}</button>
+      <button type="submit" class="pill" id="submit-order">Отправить заявку</button>
       <div class="checkout-links">
         <button type="button" ${cart.size?'data-cart':'data-reset'}>${cart.size?'К корзине':'К меню'}</button>
         ${cart.size?`<button type="button" ${visit?'data-takeaway':'data-reserve'}>${visit?'Самовывоз':'Выбрать столик'}</button>`:''}
@@ -130,7 +130,7 @@ function editReservation(kind){
       $('#problem').textContent='Выберите другую дату или время. Это время уже прошло.';times();return;
     }
     const data=bookingData(kind);
-    if(!intakeURL)return whatsappReview(data);
+
     sending=true;
     const pending=$('#submit-order');
     pending.disabled=true;
@@ -144,8 +144,18 @@ function editReservation(kind){
         if(JSON.stringify({...prev,id:data.id})===JSON.stringify(data))data.id=prev.id;
       }
       form.dataset.request=JSON.stringify(data);
-      const response=await fetch(intakeURL,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(15000)});
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),20000);
+      let response;
+      try{
+        response=await fetch(intakeURL,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(data),signal:controller.signal});
+      }finally{clearTimeout(timer)}
       const result=await response.json();
+      if(response.status===422){
+        $('#problem').textContent='Проверьте дату и состав заказа. Если меню изменилось, обновите страницу.';
+        return;
+      }
       if(!response.ok||result.id!==data.id)throw Error('rejected');
       receipt(data);
     }catch{
