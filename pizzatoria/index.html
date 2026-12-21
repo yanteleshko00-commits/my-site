@@ -8,8 +8,8 @@
   <meta name="description" content="Меню Пиццатории в Симферополе. Пицца, домашняя паста, равиоли и десерты. Заказ на самовывоз с ул. Маршала Жукова, 2. Ежедневно с 10:00 до 23:00.">
   <link rel="icon" href="slice.svg">
   <link rel="preload" href="fonts/Vollkorn900.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="menu.js"></script><script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="menu.js?v=3"></script><script defer src="app.js?v=3"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -26,6 +26,17 @@
  <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
  <symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
  <symbol id="flame" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7.8-3.1 7.8-7.6 0-3.1-1.4-5-3.2-6.8.1 2.2-1.5 3.2-1.5 3.2C15.6 6.4 12.7 3 10 2c1.4 6.3-5.8 7.1-5.8 13A7.4 7.4 0 0 0 12 22Z"/><path d="M9.6 21.6c-3.4-4.1 2.4-5.8 2.4-9 3.4 3.3 4.5 6.1 2.5 9"/></symbol>
+ <symbol id="pizza" viewBox="0 0 24 24"><path d="M3 21 9 2c6 1 12 6 13 13L3 21Zm5-15c5 1 9 5 10 10M9 15h.1M11 10h.1M14 14h.1"/></symbol>
+ <symbol id="pasta" viewBox="0 0 24 24"><path d="M2 14h20c-1 4-4 7-10 7S3 18 2 14ZM4 14c0-6 7-6 7 0m-4 0a6 6 0 0 1 12 0m-6 0a3 3 0 0 1 6 0M14 8l5-6m-2 7 5-5"/></symbol>
+ <symbol id="salad" viewBox="0 0 24 24"><path d="M2 12h20a10 10 0 0 1-20 0Zm2 0c-3-3-1-6 2-6 1-4 6-4 7 0m-2 6c0-5 5-8 10-8 0 3-1 6-3 8m-3 0 2-3M7 9l2 3"/></symbol>
+ <symbol id="snacks" viewBox="0 0 24 24"><path d="M3 13 15 3l6 10v7H3zM3 13h18M10 8c0 3 4 3 4 0M7 16h.1M17 17h.1"/><circle cx="12" cy="16.5" r="1"/></symbol>
+ <symbol id="hot" viewBox="0 0 24 24"><path d="M2 17h20M4 20h16M3 17a9 9 0 0 1 18 0M8 13l1.5-1.5M12 8V5m-2 0h4"/></symbol>
+ <symbol id="soup" viewBox="0 0 24 24"><path d="M2 11h20a10 10 0 0 1-20 0Zm5-3c2-3-2-3 0-5m5 5c2-3-2-3 0-6m5 6c2-3-2-3 0-5"/></symbol>
+ <symbol id="fries" viewBox="0 0 24 24"><path d="M4 10q8 5 16 0l-2 11H6L4 10Zm2 1L4 5l3-1 2 7m0-4V2h4v10m0-7 4-1-1 7m1-4h3l-1 3"/></symbol>
+ <symbol id="bread" viewBox="0 0 24 24"><path d="M3 14c0-5 6-9 12-9 4 0 7 3 7 6s-4 8-12 8c-5 0-7-2-7-5Zm2-4c2 0 4 1 5 4M9 7c2 0 4 2 5 4m0-6q3 1 4 4"/></symbol>
+ <symbol id="kids" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 16 0 2.5 2.5 0 0 1 0 5 8.5 8.5 0 0 1-16 0 2.5 2.5 0 0 1 0-5ZM12 3q-4 5 1 4M9 11v1m6-1v1m-5 4q2 2 4 0"/></symbol>
+ <symbol id="dessert" viewBox="0 0 24 24"><path d="M3 12 16 6l5 6v8H3zM3 12h18M3 16h18"/><circle cx="13" cy="5" r="2.5"/></symbol>
+ <symbol id="drink" viewBox="0 0 24 24"><path d="M5 7h14l-2 14H7zM4 7h16m-8 4 3-9h4M6 12q3-1 6 0t6 0"/></symbol>
 </defs>
 </svg>
 <header><div class="wrap bar">
@@ -67,9 +78,10 @@
       <button class="circle favorites" aria-label="Избранное" title="Избранное" aria-pressed="false"><svg><use href="#heart"/></svg></button>
     </div>
   </div>
-  <div class="categories" aria-label="Разделы меню"></div>
+  <div class="categories" role="group" aria-label="Разделы меню"></div>
+  <div class="subcategories" role="group" aria-label="Уточнить раздел"></div>
   <div id="results"></div>
-  <p class="notice">Цены из меню от 1 февраля 2025 года могут измениться. Наличие блюд и итоговую сумму уточнит ресторан. Подача может отличаться от фото. <button id="paper">Фото меню</button></p>
+  <p class="notice">Цены из меню от 1 февраля 2025 года могут измениться. Наличие блюд и итоговую сумму уточнит ресторан. Иллюстрации блюд созданы с помощью ИИ. Подача может отличаться. <button id="paper">Фото меню</button></p>
 </section>
 <section id="about">
   <div class="wrap about-grid">

@@ -8,15 +8,21 @@ const tel = '+79786807878';
 const normalize = s => s.toLowerCase().replaceAll('ё','е').replace(/[^a-zа-я0-9]+/g,' ').trim();
 const items = [];
 const categories = ['Популярное'];
+let section = "";
 for (const row of menuData.trim().split('\n')) {
+  if (row.startsWith('##')) {
+    section=row.slice(2);
+    continue;
+  }
   if (row.startsWith('#')) {
+    section='';
     categories.push(row.slice(1));
     continue;
   }
-  const [name,price,desc='',img,rank] = row.split('|');
+  const [name,price,desc='',sourcePhoto,rank,img] = row.split('|');
   const group = categories.at(-1);
-  items.push({id:items.length,group,name,price:Number(price),desc,img,rank:Number(rank),
-    key:group+'|'+name,search:normalize([group,name,desc].join(' '))});
+  items.push({id:items.length,group,section,name,price:Number(price),desc,img,sourcePhoto,rank:Number(rank),
+    key:group+'|'+name,search:normalize([group,section,name,desc].join(' '))});
 }
 const byKey = new Map(items.map(item=>[item.key,item]));
 // Only reconstruct variations from known product and topping IDs.
@@ -44,19 +50,24 @@ function restoreProduct(key) {
   return pizzaVariant(base,codes).key===key;
 }
 function dishPhoto(item,kind) {
-  if(!item.img)return '';
-  if(item.img.startsWith('tg')){
-    return `<span class="dish-crop ${kind} ${item.img}" role="img" aria-label="${item.name}" style="background-image:url(${photo(item.img)})"></span>`;
+  return `<img class="${kind}" src="dishes/${item.img}.webp" alt="${item.name} — иллюстрация" loading="lazy" decoding="async">`;
+}
+function sourceImage(item) {
+  const img=item.sourcePhoto;
+  if(img.startsWith('tg')){
+    return `<span class="dish-crop ${img}" role="img" aria-label="${item.name}, фото из меню" style="background-image:url(${photo(img)})"></span>`;
   }
-  return `<img class="${kind}" src="${photo(item.img)}" alt="${item.name}" loading="lazy">`;
+  return `<img src="${photo(img)}" alt="${item.name}, фото из Яндекс Карт">`;
 }
 const storageKey = 'pizzatoria-v1';
 let cart = new Map(), saved = new Set();
 try {
   const data = JSON.parse(localStorage.getItem(storageKey));
   if (data) {
-    cart = new Map(data.cart.filter(([key,count])=>restoreProduct(key)&&Number.isInteger(count)&&count>0&&count<=99));
-    saved = new Set(data.saved.filter(key=>byKey.has(key)));
+    // Bread used to be grouped with sides. Keep existing baskets and favorites.
+    const migrate=key=>byKey.has(key)?key:key.replace(/^Гарниры[|]/,'Хлеб|');
+    cart = new Map(data.cart.map(([key,n])=>[migrate(key),n]).filter(([key,count])=>restoreProduct(key)&&Number.isInteger(count)&&count>0&&count<=99));
+    saved = new Set(data.saved.map(migrate).filter(key=>byKey.has(key)));
   }
 } catch {}
 function persist() {
@@ -69,7 +80,7 @@ function countCart() {
   $('#count').textContent = n;
   $('#cart').setAttribute('aria-label','Корзина, товаров: '+n);
 }
-let category = 0, mode='', comment='', page=0, gallery=[];
+let subcategory='', category = 0, mode='', comment='', page=0, gallery=[];
 const search = $('input[type=search]');
 const modal = $('#modal');
 const dialog = $('dialog');
@@ -119,29 +130,40 @@ swipe($('.hero'),d=>selectSlide(current+d));
 swipe(dialog,d=>{if(mode==='gallery')changePhoto(d)});
 
 const tabs = $('.categories');
+const filters = $('.subcategories');
+const icons = {'Популярное':'flame','Пицца':'pizza','Паста':'pasta','Салаты':'salad','Закуски':'snacks','Горячее':'hot','Супы':'soup','Гарниры':'fries','Хлеб':'bread','Детское':'kids','Десерты':'dessert','Напитки':'drink'};
 categories.forEach((name,i)=>{
   const b=document.createElement('button');
-  b.innerHTML=(i?'':svg('flame'))+name;
+  b.innerHTML=svg(icons[name])+name;
   b.onclick=()=>chooseCategory(i);
   tabs.append(b);
 });
 function chooseCategory(i) {
+  subcategory='';
   category=i;
   search.value='';
   renderMenu();
-  if(i>=0){
-    const el=tabs.children[i],r=el.getBoundingClientRect(),box=tabs.getBoundingClientRect();
-    if(r.right>box.right-12||r.left<box.left+12||i===0)
-      tabs.scrollTo({left:i===0?0:tabs.scrollLeft+r.left-box.left-35,behavior:'smooth'});
+  if($('#results').getBoundingClientRect().top>window.innerHeight-180) {
+    tabs.scrollIntoView({block:'start'});
   }
 }
-tabs.addEventListener('wheel',e=>{
-  if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&tabs.scrollWidth>tabs.clientWidth){
-    const old=tabs.scrollLeft;
-    tabs.scrollLeft+=e.deltaY;
-    if(tabs.scrollLeft!==old)e.preventDefault();
+function showFilters(group) {
+  const options=[...new Set(group.map(i=>i.section).filter(Boolean))];
+  filters.replaceChildren();
+  if(options.length<2)return;
+  for(const name of ['',...options]){
+    const b=document.createElement('button');
+    b.textContent=name||'Все';
+    b.setAttribute('aria-pressed',name===subcategory);
+    b.onclick=()=>{
+      subcategory=name;
+      const index=[...filters.children].indexOf(b);
+      renderMenu();
+      filters.children[index].focus({preventScroll:true});
+    };
+    filters.append(b);
   }
-},{passive:false});
+}
 search.addEventListener('input',renderMenu);
 $('.favorites').onclick=()=>chooseCategory(category===-1?0:-1);
 function quantity(item) {
@@ -150,9 +172,9 @@ function quantity(item) {
   return '<div class="qty"><button data-change="-1" aria-label="Уменьшить количество: '+item.name+'">'+svg('minus')+'</button><span>'+n+'</span><button data-change="1" aria-label="Увеличить количество: '+item.name+'" '+(n===99?'disabled':'')+'>'+svg('plus')+'</button></div>';
 }
 function product(item) {
-  const {name,price,desc,img,id,key}=item;
-  return `<article class="${img?'card':'item'}" data-id="${id}">
-    ${img?`<button class="photo" data-detail aria-label="Подробнее: ${name}">${dishPhoto(item,'food')}</button>`:''}
+  const {name,price,desc,id,key}=item;
+  return `<article class="card" data-id="${id}">
+    <button class="photo" data-detail aria-label="Подробнее: ${name}">${dishPhoto(item,'food')}</button>
     <button class="description" data-detail><h3>${name}</h3>${item.group==='Пицца'?'<span class="customize">30 см · Выбрать добавки</span>':''}${desc?'<p>'+desc+'</p>':''}</button>
     <button class="circle save" aria-label="В избранное: ${name}" aria-pressed="${saved.has(key)}">${svg('heart')}</button>
     <div class="actions"><span class="price">${rub(price)}</span><div class="control">${quantity(item)}</div></div>
@@ -168,10 +190,11 @@ function renderMenu() {
   else if(favorite) selection=items.filter(item=>saved.has(item.key));
   else if(!category) selection=items.filter(item=>item.rank).sort((a,b)=>a.rank-b.rank);
   else selection=items.filter(item=>item.group===categories[category]);
-  const cards=selection.filter(i=>i.img), list=selection.filter(i=>!i.img);
-  let html=favorite?'<h3 style="margin-bottom:20px">Избранное</h3>':'';
-  if(cards.length)html+='<div class="grid">'+cards.map(product).join('')+'</div>';
-  if(list.length)html+='<div class="list">'+list.map(product).join('')+'</div>';
+  showFilters(category>0&&!query?selection:[]);
+  if(category>0&&!query&&subcategory)selection=selection.filter(item=>item.section===subcategory);
+  const title=query?'Результаты поиска':favorite?'Избранное':categories[category];
+  let html=category===0&&!query?'':`<div class="section-title"><h3>${title}</h3><span>${selection.length}</span></div>`;
+  if(selection.length)html+='<div class="grid">'+selection.map(product).join('')+'</div>';
   if(!selection.length)html+='<div class="empty"><h3>'+(favorite?'Сохраняйте любимые блюда нажатием на сердце':'Блюд не найдено')+'</h3><button class="pill" data-reset>Вернуться к меню</button></div>';
   $('#results').innerHTML=html;
 }
@@ -217,13 +240,25 @@ function renderDetail(item) {
     <div class="options">${Object.entries(extras).map(([code,[title,cost]])=>
       `<label><input type="checkbox" value="${code}">${title}<b>+${rub(cost)}</b></label>`).join('')}</div>
     </details>`:'';
-  modal.innerHTML=`${dishPhoto(item,'detail-photo')}
+  modal.innerHTML=`<div class="detail-photo">${dishPhoto(item,'illustration')}</div>
+    <div class="photo-caption"><span>ИИ-иллюстрация</span>
+      ${item.sourcePhoto?'<button type="button" class="view-source">Посмотреть фото</button>':''}
+    </div>
     <h2 id="modal-heading">${name}</h2><p class="small">${group}${pizza?' · 30 см':''}</p>
     <div class="detail">${desc?'<p>'+desc+'</p>':''}
     <p class="small">Точный состав и наличие аллергенов уточняйте в ресторане.</p>
     ${options}
     <div class="actions"><span class="price"></span><div class="control"></div></div></div>
     <button class="pill" data-cart id="go-cart">Перейти в корзину</button>`;
+  if(item.sourcePhoto){
+    let original=false;
+    $('.view-source').onclick=()=>{
+      original=!original;
+      $('.detail-photo').innerHTML=original?sourceImage(item):dishPhoto(item,'illustration');
+      $('.photo-caption span').textContent=original?(item.sourcePhoto.startsWith('tg')?'Фото из меню':'Фото с Яндекс Карт'):'ИИ-иллюстрация';
+      $('.view-source').textContent=original?'К иллюстрации':'Посмотреть фото';
+    };
+  }
   if(pizza) $('.toppings').ontoggle=()=>{
     if($('.toppings')?.open)dialog.scrollTop=dialog.scrollHeight;
   };
