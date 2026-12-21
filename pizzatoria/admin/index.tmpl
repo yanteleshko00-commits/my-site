@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Заявки · Пиццатория</title>
+<link rel="icon" href="/slice.svg">
+<link rel="stylesheet" href="/admin.css">
+<script defer src="/admin.js"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true"><defs>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M21 10A9 9 0 1 0 20 16 M21 4V10H15"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H4v18h6m0-9h11m-5-5 5 5-5 5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="receipt" viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2zM9 10h6m-6 4h4"/></symbol>
+</defs></svg>
+<main id="login">
+  <section class="left">
+    <div class="brand"><img src="/slice.svg" alt="">Пиццатория</div>
+    <form id="enter" method="post">
+      <div class="tag">Панель ресторана</div>
+      <h1>Вход для команды</h1>
+      <p>Войдите, чтобы управлять заявками на столики и самовывоз.</p>
+      <label for="password">Пароль</label>
+      <div class="field">
+        <input type="password" id="password" required autocomplete="current-password" placeholder="Введите пароль">
+        <button type="button" id="show" aria-label="Показать пароль" aria-pressed="false"><svg><use href="#eye"/></svg></button>
+      </div>
+      <button class="primary" id="signin">Войти</button>
+      <div class="error" id="loginError" role="alert"></div>
+    </form>
+    <footer>Симферополь · ул. Маршала Жукова, 2</footer>
+  </section>
+  <div class="photo"></div>
+</main>
+<main id="dashboard" hidden>
+  <header><div class="wrap row">
+    <div class="brand"><img src="/slice.svg" alt="">Пиццатория</div>
+    <button id="logout"><svg><use href="#exit"/></svg>Выйти</button>
+  </div></header>
+  <section class="wrap">
+    <div class="row title"><h1>Заявки</h1>
+      <button id="refresh" aria-label="Обновить"><span id="sync">Обновить</span><svg><use href="#reload"/></svg></button>
+    </div>
+    <nav id="tabs" aria-label="Статус заявки"></nav>
+    <div class="filters">
+      <div class="field"><svg><use href="#search"/></svg><input id="q" type="search" maxlength="80" autocomplete="off" aria-label="Поиск" placeholder="Имя, телефон или номер заявки"></div>
+      <select id="kind" aria-label="Тип заявки"><option value="">Все типы</option><option value="visit">Столики</option><option value="takeaway">Самовывоз</option></select>
+      <input id="date" type="date" aria-label="Дата визита или выдачи">
+      <button id="today">Сегодня</button><button id="reset">Сбросить</button>
+    </div>
+    <div id="error" class="error" role="alert"></div>
+    <div class="list">
+      <div class="grid labels"><span>Визит / выдача</span><span>Гость</span><span>Тип заявки</span><span>Сумма</span><span>Статус</span></div>
+      <div id="rows"></div>
+    </div>
+    <div id="pager" hidden><button id="prev">Назад</button><span id="counter"></span><button id="next">Далее</button></div>
+    <footer>Сначала новые поступления · Время Симферополя · Обновление каждые 15 секунд</footer>
+  </section>
+</main>
+<dialog aria-labelledby="detailTitle">
+  <div class="row"><h2 id="detailTitle">Заявка</h2><button id="hide" aria-label="Закрыть"><svg><use href="#close"/></svg></button></div>
+  <div id="details"></div>
+  <form id="change">
+    <label for="status">Статус заявки</label>
+    <select id="status"></select>
+    <button class="primary" id="save">Сохранить статус</button>
+    <div class="error" id="saveError" role="alert"></div>
+  </form>
+</dialog>
+</body></html>

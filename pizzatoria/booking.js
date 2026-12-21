@@ -37,3 +37,5 @@ function bookingText(d) {
   out.push('Подтвердите, пожалуйста, заявку.');
   return out.join('\n');
 }
+
+if(typeof module!=='undefined') module.exports={seats,hours,simferopol};

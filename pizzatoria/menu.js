@@ -204,3 +204,5 @@ const extras = {
   salmon:['Лосось 30 г',120],smoked:['Копчёная курица 50 г',100],
   pickles:['Корнишоны 30 г',40],sausages:['Колбаски 50 г',130]
 };
+
+if(typeof module!=='undefined') module.exports={menuData,extras};
