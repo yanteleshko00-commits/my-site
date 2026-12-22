@@ -74,17 +74,21 @@ function orders(db){
     CREATE INDEX IF NOT EXISTS by_time ON orders(created DESC);
     CREATE INDEX IF NOT EXISTS by_status ON orders(status,created DESC);
   `);
-  const existing=db.prepare('SELECT details FROM orders WHERE id=?');
+  const inbox=db.prepare("SELECT count(*) AS pending, max(rowid) AS latest FROM orders WHERE status='new'");
+  const existing=db.prepare('SELECT created, details FROM orders WHERE id=?');
   const insert=db.prepare('INSERT INTO orders(id,created,details) VALUES(?,?,?)');
   const update=db.prepare('UPDATE orders SET status=?,revision=revision+1 WHERE id=? AND revision=?');
   return {
     submit(body){
+      const old=typeof body?.id==='string' && existing.get(body.id);
+      // A retry can arrive after the selected slot has started. Validate it
+      // at the original acceptance time and only acknowledge identical details.
       let order;
-      try{order=validate(body)}catch{return 422}
+      const created=old?.created??Date.now();
+      try{order=validate(body,created)}catch{return 422}
       const details=JSON.stringify(order);
-      const old=existing.get(order.id);
       if(old)return old.details===details ? 200 : 409;
-      insert.run(order.id,Date.now(),details);
+      insert.run(order.id,created,details);
       return 201;
     },
     change(id,{status,revision}){
@@ -112,7 +116,8 @@ function orders(db){
       const page=Math.max(1,Math.min(parseInt(params.get('page'),10)||1,pages));
       const rows=db.prepare('SELECT * FROM orders'+where()+' ORDER BY created DESC,rowid DESC LIMIT ? OFFSET ?')
         .all(...args,size,(page-1)*size);
-      return {counts,page,pages,today:simferopol().date,orders:rows.map(({details,status,created,revision})=>
+      const {pending,latest}=inbox.get();
+      return {counts,page,pages,pending,latest,today:simferopol().date,orders:rows.map(({details,status,created,revision})=>
         ({...JSON.parse(details),status,created,revision}))};
     }
   };

@@ -55,3 +55,18 @@ test('catalog lookup and paging',()=>{
   assert.equal(page.counts.all,n);
   assert.equal(page.page,2);
 });
+
+test('a late retry acknowledges a saved order without reopening a past slot',()=>{
+  const db=new DatabaseSync(':memory:');
+  const api=orders(db);
+  const old={...order,date:'2025-11-02'};
+  const {validate}=require('./orders.cjs');
+  const at=Date.parse('2025-11-02T08:00:00Z');
+  const details=JSON.stringify(validate(old,at));
+  db.prepare('INSERT INTO orders(id,created,details) VALUES(?,?,?)').run(old.id,at,details);
+  assert.equal(api.submit(old),200);
+  assert.equal(api.submit({...old,guests:5}),409);
+  assert.equal(api.submit({...old,id:'00000000AAAAAA'}),422);
+  assert.equal(api.list(new URLSearchParams()).counts.all,1);
+  db.close();
+});

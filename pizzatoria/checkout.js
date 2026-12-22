@@ -3,17 +3,44 @@
 const intakeURL = 'https://pizzatoria-admin-production.up.railway.app/api/requests';
 const visitDraft = {seat:'window',guests:2,name:'',phone:'',note:'',date:'',time:'',chair:false};
 let sending=false;
+// Keep only the pending submission in memory when the guest reopens the form.
+let pendingRequest=null;
 const escapeText = text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const lineLabel = i=>i.group+' / '+i.name+(i.additions?' (добавки — '+i.additions+')':'');
 function bookingData(kind){
   const visit=kind==='visit';
-  return {id:crypto.randomUUID().replaceAll('-','').slice(0,14).toUpperCase(),kind,
+  const data={kind,
     date:visitDraft.date,time:visitDraft.time,
     name:visitDraft.name.trim(),phone:visitDraft.phone.replace(/[^+0-9]/g,''),
     guests:visit?visitDraft.guests:0,chair:visit&&visitDraft.chair,seat:visit?visitDraft.seat:'',
     note:visitDraft.note.trim().replace(/\s+/g,' '),
     food:cartEntries().map(([i,count])=>({key:i.key,label:lineLabel(i),price:i.price,count})),
     total:order().total,consent:true};
+  const body=JSON.stringify(data);
+  if(pendingRequest?.body!==body){
+    pendingRequest={body,id:crypto.randomUUID().replaceAll('-','').slice(0,14).toUpperCase()};
+  }
+  return {id:pendingRequest.id,...data};
+}
+async function submitRequest(data){
+  // Both attempts must be byte-identical. The server may have saved the
+  // first request even if we didn't receive the response.
+  const body=JSON.stringify(data);
+  for(let attempt=0;attempt<2;attempt++){
+    if(attempt)await new Promise(resolve=>setTimeout(resolve,750));
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),12000);
+    try{
+      const response=await fetch(intakeURL,{method:'POST',credentials:'omit',
+        headers:{'Content-Type':'application/json'},body,signal:controller.signal});
+      if(!attempt&&[500,502,503,504].includes(response.status))continue;
+      if(!response.ok)return response.status;
+      const result=await response.json();
+      return result?.id===data.id ? response.status : 0;
+    }catch(error){
+      if(attempt||error instanceof SyntaxError)return 0;
+    }finally{clearTimeout(timer)}
+  }
 }
 function seatView(){
   const target=$('#seating');
@@ -137,30 +164,23 @@ function editReservation(kind){
     pending.textContent='Отправляем…';
     $('.close').disabled=true;
     form.inert=true;
+    const problem=$('#problem');
+    problem.replaceChildren();
     try{
-      const cached=form.dataset.request;
-      if(cached){
-        const prev=JSON.parse(cached);
-        if(JSON.stringify({...prev,id:data.id})===JSON.stringify(data))data.id=prev.id;
+      const status=await submitRequest(data);
+      if(status>=200&&status<300){
+        pendingRequest=null;
+        receipt(data);
+      }else if(status===409){
+        problem.innerHTML=`Под номером ${data.id} уже есть другая заявка. Уточните заказ по телефону <a href="tel:${tel}">+7 (978) 680-78-78</a>.`;
+      }else if(status===422){
+        problem.textContent='Проверьте дату и состав заказа. Если меню изменилось, обновите страницу.';
+      }else{
+        const message=status===429?'Слишком много попыток. Попробуйте позже или свяжитесь с кафе.':
+          'Не удалось проверить приём заявки. Повторите попытку или свяжитесь с рестораном.';
+        problem.innerHTML=message+' <button type="button" id="other">Открыть текст для WhatsApp</button>';
+        $('#other').onclick=()=>whatsappReview(data);
       }
-      form.dataset.request=JSON.stringify(data);
-      const controller=new AbortController();
-      const timer=setTimeout(()=>controller.abort(),20000);
-      let response;
-      try{
-        response=await fetch(intakeURL,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify(data),signal:controller.signal});
-      }finally{clearTimeout(timer)}
-      const result=await response.json();
-      if(response.status===422){
-        $('#problem').textContent='Проверьте дату и состав заказа. Если меню изменилось, обновите страницу.';
-        return;
-      }
-      if(!response.ok||result.id!==data.id)throw Error('rejected');
-      receipt(data);
-    }catch{
-      $('#problem').innerHTML='Не удалось проверить приём заявки. Повторите попытку или свяжитесь с рестораном. <button type="button" id="other">Открыть текст для WhatsApp</button>';
-      $('#other').onclick=()=>whatsappReview(data);
     }finally{
       sending=false;
       pending.disabled=false;
