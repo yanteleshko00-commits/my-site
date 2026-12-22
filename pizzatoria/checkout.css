@@ -1,31 +1,40 @@
 #modal .outline{background:transparent;color:var(--red-dark);border:1px solid var(--red);margin-top:10px}
 #modal .outline:hover{background:var(--blush)}
-dialog:has(.visit){max-width:min(919px,94vw)}
-dialog:has(#reservation) .close{position:sticky;display:grid;top:14px;margin:0 14px -40px auto}
+dialog:has(.visit){max-width:min(1070px,96vw);max-height:95dvh}
+dialog:has(#reservation) .close{position:sticky;display:grid;top:14px;left:auto;margin:0 14px -40px auto;z-index:2}
 #reservation{display:grid;gap:32px}
-#reservation.visit{grid-template-columns:1.04fr 1fr}
+#reservation.visit{grid-template-columns:1.26fr 1fr}
 #reservation button:disabled{opacity:.55;cursor:default}
-.location-note{color:var(--muted);font-size:15px;margin-top:4px;margin-bottom:22px}
+.location-note{color:var(--muted);font-size:14px;margin:6px 0 20px}
+.location-note span{white-space:nowrap}
+#visit-summary{color:#224c50;font-weight:600;font-size:15px;margin-bottom:6px}
 .hint{font-weight:400;font-size:14px;line-height:1.4;color:#665d53}
 .room-side,.contact-side{min-width:0}
-.switcher{background:var(--tint);display:flex;padding:4px;border-radius:26px;margin:0 0 13px}
-.switcher button{flex:1;min-height:38px;border-radius:30px;font-weight:600}
-.switcher [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #3326101c}
-.hall-view{aspect-ratio:1.45;overflow:hidden;border-radius:19px;background:#554636;position:relative}
-.hall-photo{position:absolute;width:100%;aspect-ratio:3/4;top:50%;transform:translateY(-59%)}
-.hall-photo img{width:100%;height:100%}
-.spot{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border:2px solid white;color:var(--ink);font-weight:800;border-radius:50%;background:var(--cream);box-shadow:0 2px 6px #160c0773,0 0 0 5px #ffffff38}
-.spot[aria-pressed=true]{background:var(--red);color:white;box-shadow:0 0 0 6px #b9232357,0 1px 7px #160c077d}
-.places{display:flex;gap:6px;margin:12px 0 18px}
-.places button{flex:auto;border:1px solid var(--line);background:white;min-height:39px;border-radius:22px;font-size:14px;font-weight:600}
-.places b{margin-right:6px;color:var(--red-dark)}
-.places button[aria-pressed=true]{color:var(--red-dark);background:var(--blush);border-color:var(--red)}
-.selected-seat{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:19px;font-weight:700;letter-spacing:-.02em}
-.selected-seat svg{color:var(--red)}
-.guests{border-top:1px solid var(--line);margin:18px 0 13px;padding-top:16px;display:flex;align-items:center;justify-content:space-between}
-.guests .qty{background:#fff;border:1px solid var(--line);height:44px}
+.visit .contact-side{border-left:1px solid var(--line);padding-left:28px}
+.plan-bar,.switcher,.plan-info,#look{display:flex;align-items:center}
+.plan-bar{margin:17px 0 12px;gap:12px;justify-content:space-between}
+.switcher{background:var(--tint);padding:4px;border-radius:26px;flex:auto;max-width:305px}
+.switcher button{flex:1;min-height:36px;border-radius:30px;font-weight:600;color:var(--muted);padding:0 9px}
+.switcher [aria-pressed=true]{color:white;background:#193b42;box-shadow:0 1px 5px #3326101c}
+#look{border-radius:24px;min-height:42px;padding:0 15px;gap:7px;font-size:14px;font-weight:600;border:1px solid var(--line)}
+#look svg{width:19px;height:19px}
+#look:hover,.switcher [aria-pressed=false]:hover{color:var(--red-dark)}
+#room-photo{width:100%;display:block}
+#room-photo img{width:100%;aspect-ratio:810/510;object-fit:cover;object-position:50% 65%;border-radius:20px}
+.plan-info{justify-content:center;flex-wrap:wrap;font-size:14px;color:#405854;gap:7px;margin-top:8px;font-variant-numeric:tabular-nums}
+#check-places{color:var(--red-dark);text-decoration:underline}
+#table-choice{display:flex;align-items:center;gap:9px;letter-spacing:-.03em;font-size:clamp(17px,1.65vw,22px);font-weight:700;line-height:1.16;margin-bottom:7px}
+#table-choice.picked::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:#367df6}
+#table-choice.warning{color:var(--red-dark)}
+#season,#party-note{margin-top:8px}
+#season{text-align:center}
+.chair{margin-top:14px}
+.guests strong{display:block;font:600 15px/1.45 Onest,Arial,sans-serif}
+.guests .qty{background:#fff;border:1px solid #dcd5c9;height:46px;margin-top:6px;border-radius:12px}
+.guests .qty button{border-radius:11px;width:42px}
 .guests output{min-width:24px;text-align:center;line-height:1;color:var(--ink);font-weight:700}
 .when,.person{display:grid;grid-template-columns:1.16fr 1fr;gap:12px;margin-bottom:6px}
+.visit .when{grid-template-columns:1.38fr 1fr 1fr}
 .person{margin:14px 0;grid-template-columns:1fr 1.12fr}
 #reservation label{font-size:15px;font-weight:600;min-width:0}
 #reservation input:not([type=checkbox]),#reservation select,#modal #reservation textarea{border:1px solid #dcd5c9;background:#fff;color:inherit;font:400 16px Onest,Arial,sans-serif;display:block;width:100%;min-width:0;max-width:100%;padding:11px 12px;border-radius:12px;margin:6px 0 0;height:46px;appearance:none}
@@ -44,19 +53,43 @@ dialog:has(#reservation) .close{position:sticky;display:grid;top:14px;margin:0 1
 #problem:not(:empty){font-size:14px;color:#a52a18;margin-top:12px}
 #problem button{text-decoration:underline}
 .ticket{white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.6 Onest,Arial,sans-serif;background:#fff;border-radius:15px;padding:17px;border:1px solid var(--line);margin:15px 0}
-@media(max-width:850px){
-  dialog:has(.visit){max-width:min(534px,95vw)}
-  #reservation.visit{grid-template-columns:100%;gap:21px}
-}
-@media(max-width:560px){
-  .location-note{font-size:13px;margin:5px 0 16px}
-  #modal:has(#reservation){padding:21px 17px}
-  #modal:has(#reservation) h2{font-size:clamp(24px,6.6vw,30px)}
-  .places button{font-size:13px}
-  .spot{width:34px;height:34px}
-  .person{grid-template-columns:100%}
-  .when{gap:8px}
-  .hint{font-size:13px}
+@media(min-width:851px) and (max-width:1040px){
+  #modal:has(.visit){padding:24px}
+  #reservation.visit{grid-template-columns:1.15fr 1fr;gap:18px}
+  .visit .contact-side{padding-left:18px}
+  .visit .when{grid-template-columns:minmax(145px,1fr) 1fr 112px;gap:7px}
   #reservation .when input,#reservation .when select{padding-inline:7px}
 }
-@media(max-width:360px){.places b{margin-right:3px}.places button{font-size:12px}.when{grid-template-columns:100%}}
+@media(max-width:850px){
+  dialog:has(.visit){max-width:min(576px,96vw)}
+  #reservation.visit{grid-template-columns:100%;gap:16px}
+  .visit .contact-side{border-left:none;border-top:1px solid var(--line);padding:17px 0 0}
+  #table-choice{font-size:19px}
+}
+@media(max-width:560px){
+  .location-note{font-size:12px;margin:5px 0 16px}
+  #modal:has(#reservation){padding:21px 16px}
+  #modal:has(#reservation) h2{font-size:clamp(24px,7vw,32px)}
+  .person{grid-template-columns:100%}
+  .when,.plan-bar{gap:7px}
+  .plan-bar{margin-top:12px}
+  .switcher button,#look{font-size:14px;padding:0 10px}
+  .hint,.plan-info{font-size:13px}
+  .visit .when{grid-template-columns:1.35fr 1fr 100px}
+  #reservation .when input,#reservation .when select{padding-inline:6px}
+  #reservation .when select{background-position:right 5px center}
+  .guests .qty{min-width:0}
+  .guests .qty button{width:36px}
+}
+@media(max-width:450px){
+  .visit .when{grid-template-columns:1.12fr 1fr}
+  .guests{grid-column:span 2;display:flex;align-items:center;justify-content:space-between}
+  .guests .qty{margin:0;height:40px;width:112px}
+  .plan-bar{margin:8px 0 10px}
+}
+@media(max-width:360px){
+  .switcher button,#look{padding-inline:7px;font-size:13px}
+  .no-food{font-size:14px}
+  .location-note span{display:none}
+  #table-choice{font-size:17px}
+}
