@@ -20,15 +20,40 @@ function file(url,path,type){
 file('/','index.tmpl','text/html; charset=utf-8');
 file('/admin.css','admin.css','text/css; charset=utf-8');
 file('/admin.js','admin.js','text/javascript; charset=utf-8');
-file('/slice.svg','../slice.svg','image/svg+xml');
-file('/pizza.jpg','../assets/u0.jpg','image/jpeg');
-for(const font of ['Onest400','Onest600','Onest700','Vollkorn900']){
+file('/logo.svg','../logo.svg','image/svg+xml');
+file('/favicon.svg','../favicon.svg','image/svg+xml');
+file('/hero.webp','../assets/hero.webp','image/webp');
+file('/fonts/PlayfairDisplay.woff2','../fonts/PlayfairDisplay.woff2','font/woff2');
+file('/fonts/PlayfairDisplay-Italic.woff2','../fonts/PlayfairDisplay-Italic.woff2','font/woff2');
+for(const font of ['Onest400','Onest500','Onest600','Onest700']){
   file('/fonts/'+font+'.ttf','../fonts/'+font+'.ttf','font/ttf');
 }
 const digest=s=>createHash('sha256').update(s).digest();
 const secret=digest(ADMIN_PASSWORD);
 const cookie=prod?'__Host-pizzatoria':'pizzatoria';
 const lifetime=12*3600, sessions=new Map(), limits=new Map();
+// One process owns the SQLite volume. Signal changes only after commit.
+// The stream never transports customer details. Clients re-read via authenticated search.
+const listeners=new Map();
+function broadcast(event){
+  for(const [res,key] of listeners){
+    if(!(sessions.get(key)>Date.now()) || res.destroyed){
+      listeners.delete(res);
+      res.end();
+    }else if(!res.write(event ? 'data: '+event+'\n\n' : ': keep-alive\n\n')){
+      res.end();
+      listeners.delete(res);
+    }
+  }
+}
+function revoke(key){
+  sessions.delete(key);
+  for(const [res,session] of listeners){
+    if(session===key){listeners.delete(res);res.end()}
+  }
+}
+setInterval(()=>broadcast(),25000).unref();
+
 function limited(key,max,seconds){
   const now=Date.now();
   let entry=limits.get(key);
@@ -87,6 +112,7 @@ async function serve(req,res){
     const body=await json(req,196608).catch(()=>null);
     if(!body)return send(400);
     const result=api.submit(body);
+    if(result===201)broadcast('new');
     return send(result,result<300?{id:body.id}:{});
   }
   if((origin && origin!==ADMIN_ORIGIN)||
@@ -100,17 +126,24 @@ async function serve(req,res){
     if(typeof body?.password!=='string'||!timingSafeEqual(digest(body.password),secret))return send(401);
     limits.delete('login:'+ip);
     const key=randomBytes(32).toString('hex');
-    sessions.delete(token);
+    revoke(token);
     sessions.set(key,Date.now()+lifetime*1000);
     setCookie(key,lifetime);
     return send(200);
   }
   if(method==='POST' && path==='/api/logout'){
-    sessions.delete(token);
+    revoke(token);
     setCookie('',0);
     return send(200);
   }
   if(!(sessions.get(token)>Date.now()))return send(401);
+  if(method==='GET' && path==='/api/events'){
+    res.writeHead(200,{'Content-Type':'text/event-stream','X-Accel-Buffering':'no'});
+    res.write('retry: 5000\ndata: ready\n\n');
+    listeners.set(res,token);
+    res.on('close',()=>listeners.delete(res));
+    return;
+  }
   // Keep names and phone numbers out of URLs and access logs.
   if(method==='POST' && path==='/api/orders/search'){
     const filters=await json(req,4096).catch(()=>null);
@@ -120,7 +153,9 @@ async function serve(req,res){
   const match=path.match(/^\/api\/orders\/([A-F0-9]{14})$/);
   if(method==='PATCH' && match){
     const body=await json(req,512).catch(()=>null);
-    return send(body?api.change(match[1],body):400);
+    const result=body?api.change(match[1],body):400;
+    if(result===200)broadcast('changed');
+    return send(result);
   }
   return send(404);
 }
@@ -132,4 +167,7 @@ const server=http.createServer({requestTimeout:20000,headersTimeout:15000},(req,
   });
 });
 server.listen(Number(PORT),'0.0.0.0',()=>console.log('Pizzatoria ready'));
-process.on('SIGTERM',()=>server.close(()=>db.close()));
+process.on('SIGTERM',()=>{
+  server.close(()=>db.close());
+  for(const res of listeners.keys())res.end();
+});
