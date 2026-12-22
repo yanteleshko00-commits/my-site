@@ -14,14 +14,17 @@
   <link rel="icon" href="favicon.svg">
   <link rel="preload" href="fonts/PlayfairDisplay.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/PlayfairDisplay-Italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=7">
-  <script defer src="menu.js?v=7"></script><script defer src="booking.js?v=7"></script>
-  <script defer src="app.js?v=7"></script><script defer src="checkout.js?v=8"></script>
-  <link rel="stylesheet" href="checkout.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
+  <script defer src="menu.js?v=7"></script><script defer src="booking.js?v=9"></script>
+  <link rel="stylesheet" href="seating.css?v=9">
+  <script defer src="seating.js?v=9"></script>
+  <script defer src="app.js?v=9"></script><script defer src="checkout.js?v=9"></script>
+  <link rel="stylesheet" href="checkout.css?v=9">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
 <defs>
+ <symbol id="plan" viewBox="0 0 24 24"><path d="M12 2 1.5 8 12 14 22.5 8 12 2ZM2 12.5 12 18l10-5.5M2 17l10 5 10-5"/></symbol>
  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.3-8 12-8 12S4 15.3 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.9"/></symbol>
  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.7V12l3.6 2.3"/></symbol>
  <symbol id="phone" viewBox="0 0 24 24"><path d="M4.6 3h3c.7 0 1.4.5 1.6 1.2l1 3.5a1.8 1.8 0 0 1-.5 1.9l-1.6 1.3a14.6 14.6 0 0 0 5 5l1.5-1.7c.5-.5 1.1-.7 1.8-.5l3.4 1.1c.7.2 1.2.9 1.2 1.6v3.1c0 1.1-.9 2-2 1.9C10.8 20.8 3.2 13.2 2.6 5a1.9 1.9 0 0 1 2-2Z"/></symbol>
@@ -55,6 +58,7 @@
   <a class="brand" href="#home" aria-label="Pizzatoria — на главную"><img src="logo.svg" alt="Pizzatoria · family cafe" width="110" height="72"></a>
   <nav id="nav" aria-label="Основное меню">
     <a href="#menu">Меню</a>
+    <button class="nav-plan" data-reserve>План зала</button>
     <a href="#about">О кафе</a>
     <button type="button" id="how">Как заказать</button>
     <a href="#contacts">Контакты</a>
@@ -71,7 +75,7 @@
       <h1>Пицца<svg class="rays" aria-hidden="true" viewBox="0 0 60 60"><path d="M5 32Q8 -4 16 2T5 32M16 40Q47 5 51 14T16 40M21 51Q58 39 58 48T21 51"/></svg> <em>на дровах</em></h1>
       <div class="hero-orders">
         <a href="#menu" class="pill menu-go">Смотреть меню <svg><use href="#arrow"/></svg></a>
-        <button type="button" class="pill choose-table" data-reserve><svg><use href="#calendar"/></svg>Выбрать столик</button>
+        <button type="button" class="pill choose-table" data-reserve><svg><use href="#plan"/></svg>Выбрать столик</button>
       </div>
       <div class="info">
         <a href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>ул. Маршала Жукова, 2</a>
@@ -130,8 +134,8 @@
       <div class="eyebrow">О кафе</div>
       <h2>За одним <em>столом</em></h2>
       <p>В «Пиццатории» печём пиццу на дровах, готовим домашнюю пасту, равиоли и лазанью. Для маленьких гостей у нас есть детское меню и игровая комната.</p>
-      <p>Выберите место в зале у окна или рядом с открытой кухней. В тёплое время года можно собраться на веранде.</p>
-      <button type="button" class="pill" data-reserve><svg><use href="#calendar"/></svg>Выбрать столик</button>
+      <p>На схеме можно выбрать диван у окна или столик у открытой кухни. В тёплое время года загляните на веранду с гирляндами.</p>
+      <button type="button" class="pill" data-reserve><svg><use href="#plan"/></svg>Выбрать столик</button>
     </div>
     <div class="album">
       <button class="room" data-room="0" aria-label="Посмотреть фотографии кафе">
