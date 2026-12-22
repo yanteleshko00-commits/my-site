@@ -78,7 +78,10 @@ function persist() {
 function countCart() {
   const n = [...cart.values()].reduce((a,b)=>a+b,0);
   $('#count').textContent = n;
-  $('#cart').setAttribute('aria-label','Корзина, товаров: '+n);
+  const sum = rub(order().total);
+  $('#cart span').textContent = n ? sum : 'Корзина';
+  $('#cart').classList.toggle('filled',n>0);
+  $('#cart').setAttribute('aria-label',n ? 'Корзина, товаров: '+n+', на сумму '+sum : 'Корзина пуста');
 }
 let subcategory='', category = 0, mode='', page=0, gallery=[];
 const search = $('input[type=search]');
@@ -98,25 +101,6 @@ toggle.onclick=()=>{
   toggle.innerHTML=svg('close');
 };
 document.addEventListener('click',e=>{if(!e.composedPath().includes(toggle))closeNav()});
-const slides=$$('.slide');
-let current=0;
-function selectSlide(n) {
-  current=(n+slides.length)%slides.length;
-  slides.forEach((s,i)=>{
-    s.classList.toggle('active',i===current);
-    s.setAttribute('aria-hidden',i!==current);
-    $('.dots').children[i].setAttribute('aria-current',i===current);
-  });
-}
-slides.forEach((slide,i)=>{
-  const button=document.createElement('button');
-  button.setAttribute('aria-label',slide.alt);
-  button.onclick=()=>selectSlide(i);
-  $('.dots').append(button);
-});
-selectSlide(0);
-$('.slider-controls .prev').onclick=()=>selectSlide(current-1);
-$('.slider-controls .next').onclick=()=>selectSlide(current+1);
 function swipe(el,move) {
   let start;
   el.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
@@ -126,7 +110,6 @@ function swipe(el,move) {
     if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))move(dx<0?1:-1);
   });
 }
-swipe($('.hero'),d=>selectSlide(current+d));
 swipe(dialog,d=>{if(mode==='gallery')changePhoto(d)});
 
 const tabs = $('.categories');
@@ -138,13 +121,50 @@ categories.forEach((name,i)=>{
   b.onclick=()=>chooseCategory(i);
   tabs.append(b);
 });
+// Keep the overflow controls tied to the visible portion of the menu.
+const previous = $('.category-strip .back');
+const next = $('.category-strip .forward');
+function updateArrows() {
+  previous.hidden = tabs.scrollLeft <= 1;
+  next.hidden = tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 1;
+}
+previous.onclick = () => tabs.scrollBy({left:-tabs.clientWidth * .72});
+next.onclick = () => tabs.scrollBy({left:tabs.clientWidth * .72});
+tabs.addEventListener('scroll', updateArrows);
+new ResizeObserver(updateArrows).observe(tabs);
+document.fonts.ready.then(updateArrows);
+function revealCategory(button) {
+  const offset = button.getBoundingClientRect().left - tabs.getBoundingClientRect().left;
+  if (offset < 52 || offset + button.offsetWidth > tabs.clientWidth - 52) {
+    tabs.scrollBy({left:offset + (button.offsetWidth - tabs.clientWidth) / 2});
+  }
+}
+tabs.addEventListener('focusin', e => {
+  if (e.target.matches(':focus-visible')) revealCategory(e.target);
+});
+for (const trigger of $$('[data-browse]')) {
+  trigger.onclick=()=>{
+    modal.innerHTML='<h2 id="modal-heading">Разделы меню</h2><div class="directory">'+
+      categories.map((name,i)=>`<button data-section="${i}" aria-pressed="${!search.value&&i===category}">${svg(icons[name])}${name}</button>`).join('')+'</div>';
+    $('.directory').onclick=e=>{
+      const choice=e.target.closest('button');
+      if(!choice)return;
+      dismissDialog(()=>chooseCategory(Number(choice.dataset.section)));
+    };
+    show('directory');
+  };
+}
 function chooseCategory(i) {
+  if (i >= 0) revealCategory(tabs.children[i]);
   subcategory='';
   category=i;
   search.value='';
   renderMenu();
-  if($('#results').getBoundingClientRect().top>window.innerHeight-180) {
-    tabs.scrollIntoView({block:'start'});
+  // A sticky category bar can be used from anywhere in a long list.
+  const menu=$('#menu');
+  const top=menu.getBoundingClientRect().top;
+  if(top<$('header').offsetHeight-1 || $('#results').getBoundingClientRect().top>window.innerHeight-160) {
+    menu.scrollIntoView({block:'start',behavior:'instant'});
   }
 }
 function showFilters(group) {
@@ -168,14 +188,15 @@ search.addEventListener('input',renderMenu);
 $('.favorites').onclick=()=>chooseCategory(category===-1?0:-1);
 function quantity(item) {
   const n=cart.get(item.key)||0;
-  if (!n) return '<button class="circle add" data-change="1" aria-label="Добавить в корзину: '+item.name+'">'+svg('plus')+'</button>';
+  if (!n) return '<button class="circle add" data-change="1" aria-label="Добавить в корзину: '+item.name+'"><span>В корзину</span>'+svg('plus')+'</button>';
   return '<div class="qty"><button data-change="-1" aria-label="Уменьшить количество: '+item.name+'">'+svg('minus')+'</button><span>'+n+'</span><button data-change="1" aria-label="Увеличить количество: '+item.name+'" '+(n===99?'disabled':'')+'>'+svg('plus')+'</button></div>';
 }
 function product(item) {
   const {name,price,desc,id,key}=item;
+  const pizza=item.group==='Пицца';
   return `<article class="card" data-id="${id}">
-    <button class="photo" data-detail aria-label="Подробнее: ${name}">${dishPhoto(item,'food')}</button>
-    <button class="description" data-detail><h3>${name}</h3>${item.group==='Пицца'?'<span class="customize">30 см · Выбрать добавки</span>':''}${desc?'<p>'+desc+'</p>':''}</button>
+    <button class="photo" data-detail aria-label="Подробнее: ${name}">${dishPhoto(item,'food')}${pizza?'<span class="diameter">30 см</span>':''}</button>
+    <button class="description" data-detail><h3>${name}</h3>${desc?'<p>'+desc+'</p>':''}${pizza?'<span class="customize">Выбрать добавки '+svg('chevron')+'</span>':''}</button>
     <button class="circle save" aria-label="В избранное: ${name}" aria-pressed="${saved.has(key)}">${svg('heart')}</button>
     <div class="actions"><span class="price">${rub(price)}</span><div class="control">${quantity(item)}</div></div>
   </article>`;
@@ -215,15 +236,42 @@ function change(item,delta) {
 function show(next) {
   mode=next;
   dialog.classList.toggle('gallery',mode==='gallery');
-  if(!dialog.open)dialog.showModal();
+  if(!dialog.open) {
+    dialog.showModal();
+    // Keep the user's place in the menu when they dismiss a dialog with Back.
+    if(location.protocol.startsWith('http')&&!history.state?.cafeDialog)history.pushState({cafeDialog:true},'');
+  }
   dialog.scrollTop=0;
 }
-dialog.addEventListener('close',()=>{mode='';modal.innerHTML=''});
-$('.close').onclick=()=>dialog.close();
+let closing=false;
+function dismissDialog(afterClose){
+  if(closing || $('.close').disabled)return;
+  if(!dialog.open){afterClose?.();return}
+  closing=true;
+  if(afterClose)dialog.addEventListener('close',afterClose,{once:true});
+  if(history.state?.cafeDialog)history.back();
+  else dialog.close();
+}
+window.addEventListener('popstate',()=>{
+  if(!dialog.open)return;
+  if($('.close').disabled)history.pushState({cafeDialog:true},'');
+  else dialog.close();
+});
+dialog.addEventListener('close',()=>{
+  closing=false;
+  if(dialog.open)return;
+  mode='';
+  modal.replaceChildren();
+});
+dialog.addEventListener('cancel',e=>{
+  e.preventDefault();
+  dismissDialog();
+});
+$('.close').onclick=()=>dismissDialog();
 dialog.addEventListener('click',e=>{
   if(e.target!==dialog||$('.close').disabled)return;
   const r=dialog.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismissDialog();
 });
 function updateDetail(item) {
   const panel=$('.detail');
@@ -240,16 +288,21 @@ function renderDetail(item) {
     <div class="options">${Object.entries(extras).map(([code,[title,cost]])=>
       `<label><input type="checkbox" value="${code}">${title}<b>+${rub(cost)}</b></label>`).join('')}</div>
     </details>`:'';
-  modal.innerHTML=`<div class="detail-photo">${dishPhoto(item,'illustration')}</div>
+  modal.innerHTML=`<div class="dish-view"><div class="dish-visual">
+    <div class="detail-photo">${dishPhoto(item,'illustration')}</div>
     <div class="photo-caption"><span>ИИ-иллюстрация</span>
       ${item.sourcePhoto?'<button type="button" class="view-source">Посмотреть фото</button>':''}
     </div>
-    <h2 id="modal-heading">${name}</h2><p class="small">${group}${pizza?' · 30 см':''}</p>
+    </div>
+    <div class="dish-content">
+    <p class="eyebrow">${group}${pizza?' · 30 см':''}</p>
+    <h2 id="modal-heading">${name}</h2>
     <div class="detail">${desc?'<p>'+desc+'</p>':''}
     <p class="small">Точный состав и наличие аллергенов уточняйте в ресторане.</p>
     ${options}
     <div class="actions"><span class="price"></span><div class="control"></div></div></div>
-    <button class="pill" data-cart id="go-cart">Перейти в корзину</button>`;
+    <button class="pill" data-cart id="go-cart">Перейти в корзину ${svg('arrow')}</button>
+    </div></div>`;
   if(item.sourcePhoto){
     let original=false;
     $('.view-source').onclick=()=>{
@@ -274,7 +327,7 @@ function renderDetail(item) {
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
-  if(b.hasAttribute('data-reset')){dialog.close();chooseCategory(0);$('#menu').scrollIntoView();return}
+  if(b.hasAttribute('data-reset'))return dismissDialog(()=>{chooseCategory(0);$('#menu').scrollIntoView()});
   if(b.hasAttribute('data-cart'))return openCart();
   const parent=b.closest('[data-id]');
   if(!parent)return;
@@ -312,8 +365,8 @@ function renderCart() {
   modal.innerHTML='<h2 id="modal-heading">Корзина</h2>'+(cart.size?
     rows+`<div class="summary"><span>Предварительно</span><span>${rub(order().total)}</span></div>
     <p class="small">Можно выбрать столик и время визита или забрать заказ с собой.</p>
-    <button class="pill" data-reserve>Выбрать столик</button>
-    <button class="pill outline" data-takeaway>Оформить самовывоз</button>
+    <button class="pill" data-reserve>${svg('calendar')}Выбрать столик</button>
+    <button class="pill outline" data-takeaway>${svg('bag')}Оформить самовывоз</button>
     <button class="clear">Очистить корзину</button>`:
     `<div class="empty">${svg('bag')}<h3>В корзине пока пусто</h3>
     <button class="pill" data-reset>Смотреть меню</button>
@@ -329,13 +382,14 @@ function openCart(){renderCart();show('cart')}
 $('#cart').onclick=openCart;
 $('#how').onclick=$('#pickup').onclick=()=>{
   modal.innerHTML=`<div class="help"><h2 id="modal-heading">Как заказать</h2>
-  <p>Выберите на фото место в зале или на сезонной веранде. Укажите дату, время и число гостей. Блюда можно добавить заранее или выбрать на месте.</p>
-  <p>Чтобы забрать заказ с собой, добавьте блюда в корзину и выберите самовывоз. Доставки нет.</p>
-  <p>Дождитесь подтверждения от ресторана. Уточнить наличие блюд и свободных мест можно по телефону.</p>
-  <p>Симферополь, ул. Маршала Жукова, 2<br>Ежедневно с 10:00 до 23:00</p>
-  <a class="text-link" href="tel:${tel}">${svg('phone')} +7 (978) 680-78-78</a>
-  <button class="pill" data-reserve>Выбрать столик</button>
-  <button class="pill outline" ${cart.size?'data-cart>Открыть корзину':'data-reset>Смотреть меню'}</button></div>`;
+  <button class="order-option" data-reserve>
+    ${svg('calendar')}<span><strong>Столик в кафе</strong>Выберите место, дату и время. Блюда можно заказать заранее или на месте.</span>${svg('chevron')}
+  </button>
+  <button class="order-option" ${cart.size?'data-takeaway':'data-reset'}>
+    ${svg('bag')}<span><strong>Самовывоз</strong>${cart.size?'Укажите, когда заберёте заказ.':'Добавьте блюда в корзину и укажите время выдачи.'} Доставки нет.</span>${svg('chevron')}
+  </button>
+  <p class="small">Администратор позвонит, чтобы подтвердить заявку. Кафе открыто ежедневно с 10:00 до 23:00.</p>
+  <a class="text-link" href="tel:${tel}">${svg('phone')} +7 978 680 78 78</a></div>`;
   show('help');
 };
 function changePhoto(delta){
@@ -348,10 +402,13 @@ function changePhoto(delta){
   $('#modal .prev').onclick=()=>changePhoto(-1);
   $('#modal .next').onclick=()=>changePhoto(1);
 }
-function openGallery(data){
-  gallery=data;page=0;changePhoto(0);show('gallery');
+function openGallery(data,start=0){
+  gallery=data;page=start;changePhoto(0);show('gallery');
 }
-$('.room').onclick=()=>openGallery([[3,'Зал'],[38,'Столики в зале'],[37,'У окна'],[42,'Веранда'],[36,'Веранда'],[41,'Бар'],[97,'Вход']]);
+const rooms=[[3,'Зал'],[38,'Столики в зале'],[37,'У окна'],[42,'Веранда'],[36,'Веранда'],[41,'Бар'],[97,'Вход'],[108,'Ньокки в сырном соусе'],['u0','Пицца с базиликом и моцареллой']];
+for(const button of $$('[data-room]')){
+  button.onclick=()=>openGallery(rooms,Number(button.dataset.room));
+}
 const albumTitles=['Обложка','О кафе','Классическая пицца','Фирменная пицца','Добавки','Холодные закуски','Горячие закуски','Супы','Салаты','Паста','Равиоли и лазанья','Горячие блюда','Детское и гарниры','Десерты','Кофе','Чай и какао','Напитки','Контакты'];
 $('#paper').onclick=()=>openGallery(albumTitles.map((title,i)=>['tg'+(165+i),title]));
 document.addEventListener('keydown',e=>{

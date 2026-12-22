@@ -1,9 +1,5 @@
-.hero-orders{display:flex;align-items:center;gap:14px;margin-top:30px}
-.hero-orders .menu-go{margin:0}
-.choose-table{border-radius:40px;border:1px solid #fff9;min-height:56px;padding:0 27px;background:#1a110947;backdrop-filter:blur(6px);font-size:17px;font-weight:650}
-.choose-table:hover{background:#fffcf4;color:var(--ink)}
-#modal .outline{background:transparent;color:var(--red-dark);border:1px solid #edb7a9;margin-top:10px}
-#modal .outline:hover{background:#ffede5}
+#modal .outline{background:transparent;color:var(--red-dark);border:1px solid var(--red);margin-top:10px}
+#modal .outline:hover{background:var(--blush)}
 dialog:has(.visit){max-width:min(919px,94vw)}
 dialog:has(#reservation) .close{position:sticky;display:grid;top:14px;margin:0 14px -40px auto}
 #reservation{display:grid;gap:32px}
@@ -12,18 +8,18 @@ dialog:has(#reservation) .close{position:sticky;display:grid;top:14px;margin:0 1
 .location-note{color:var(--muted);font-size:15px;margin-top:4px;margin-bottom:22px}
 .hint{font-weight:400;font-size:14px;line-height:1.4;color:#665d53}
 .room-side,.contact-side{min-width:0}
-.switcher{background:#eee7dc;display:flex;padding:4px;border-radius:26px;margin:0 0 13px}
+.switcher{background:var(--tint);display:flex;padding:4px;border-radius:26px;margin:0 0 13px}
 .switcher button{flex:1;min-height:38px;border-radius:30px;font-weight:600}
 .switcher [aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 5px #3326101c}
 .hall-view{aspect-ratio:1.45;overflow:hidden;border-radius:19px;background:#554636;position:relative}
 .hall-photo{position:absolute;width:100%;aspect-ratio:3/4;top:50%;transform:translateY(-59%)}
 .hall-photo img{width:100%;height:100%}
-.spot{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border:2px solid white;color:var(--ink);font-weight:800;border-radius:50%;background:#fffaf2;box-shadow:0 2px 6px #160c0773,0 0 0 5px #ffffff38}
-.spot[aria-pressed=true]{background:var(--red);color:white;box-shadow:0 0 0 6px #ec371957,0 1px 7px #160c077d}
+.spot{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;border:2px solid white;color:var(--ink);font-weight:800;border-radius:50%;background:var(--cream);box-shadow:0 2px 6px #160c0773,0 0 0 5px #ffffff38}
+.spot[aria-pressed=true]{background:var(--red);color:white;box-shadow:0 0 0 6px #b9232357,0 1px 7px #160c077d}
 .places{display:flex;gap:6px;margin:12px 0 18px}
 .places button{flex:auto;border:1px solid var(--line);background:white;min-height:39px;border-radius:22px;font-size:14px;font-weight:600}
 .places b{margin-right:6px;color:var(--red-dark)}
-.places button[aria-pressed=true]{color:var(--red-dark);background:#fff0e8;border-color:var(--red)}
+.places button[aria-pressed=true]{color:var(--red-dark);background:var(--blush);border-color:var(--red)}
 .selected-seat{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:19px;font-weight:700;letter-spacing:-.02em}
 .selected-seat svg{color:var(--red)}
 .guests{border-top:1px solid var(--line);margin:18px 0 13px;padding-top:16px;display:flex;align-items:center;justify-content:space-between}
@@ -53,9 +49,6 @@ dialog:has(#reservation) .close{position:sticky;display:grid;top:14px;margin:0 1
   #reservation.visit{grid-template-columns:100%;gap:21px}
 }
 @media(max-width:560px){
-  .hero-orders{gap:9px;margin-top:25px}
-  .hero-orders .menu-go,.choose-table{font-size:clamp(13px,3.8vw,15px);min-height:48px;padding:0 13px;flex:auto;gap:6px}
-  .choose-table{backdrop-filter:none}
   .location-note{font-size:13px;margin:5px 0 16px}
   #modal:has(#reservation){padding:21px 17px}
   #modal:has(#reservation) h2{font-size:clamp(24px,6.6vw,30px)}
@@ -66,4 +59,4 @@ dialog:has(#reservation) .close{position:sticky;display:grid;top:14px;margin:0 1
   .hint{font-size:13px}
   #reservation .when input,#reservation .when select{padding-inline:7px}
 }
-@media(max-width:360px){.hero-orders svg{display:none}.places b{margin-right:3px}.places button{font-size:12px}.when{grid-template-columns:100%}}
+@media(max-width:360px){.places b{margin-right:3px}.places button{font-size:12px}.when{grid-template-columns:100%}}
