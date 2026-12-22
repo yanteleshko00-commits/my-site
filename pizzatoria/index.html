@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fcf9f2">
-  <title>Пиццатория — семейный ресторан в Симферополе</title>
+  <meta name="theme-color" content="#fcf8f0">
+  <title>Pizzatoria — пицца на дровах и авторская кухня в Симферополе</title>
   <meta name="description" content="Меню Пиццатории в Симферополе. Пицца, домашняя паста, равиоли и десерты. Заявки на столик и самовывоз с ул. Маршала Жукова, 2. Ежедневно с 10:00 до 23:00.">
-  <link rel="icon" href="slice.svg">
-  <link rel="preload" href="fonts/Vollkorn900.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="menu.js?v=4"></script><script defer src="booking.js?v=4"></script>
-  <script defer src="app.js?v=4"></script><script defer src="checkout.js?v=5"></script>
-  <link rel="stylesheet" href="checkout.css?v=4">
+  <link rel="icon" href="favicon.svg">
+  <link rel="preload" href="fonts/PlayfairDisplay.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/PlayfairDisplay-Italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="menu.js?v=6"></script><script defer src="booking.js?v=6"></script>
+  <script defer src="app.js?v=6"></script><script defer src="checkout.js?v=6"></script>
+  <link rel="stylesheet" href="checkout.css?v=6">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,81 +40,113 @@
  <symbol id="kids" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 16 0 2.5 2.5 0 0 1 0 5 8.5 8.5 0 0 1-16 0 2.5 2.5 0 0 1 0-5ZM12 3q-4 5 1 4M9 11v1m6-1v1m-5 4q2 2 4 0"/></symbol>
  <symbol id="dessert" viewBox="0 0 24 24"><path d="M3 12 16 6l5 6v8H3zM3 12h18M3 16h18"/><circle cx="13" cy="5" r="2.5"/></symbol>
  <symbol id="drink" viewBox="0 0 24 24"><path d="M5 7h14l-2 14H7zM4 7h16m-8 4 3-9h4M6 12q3-1 6 0t6 0"/></symbol>
+ <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1"/></symbol>
+ <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
 </defs>
 </svg>
 <header><div class="wrap bar">
-  <a class="brand" href="#home"><img src="slice.svg" alt="">Пиццатория</a>
-  <nav id="nav"><a href="#menu">Меню</a><button type="button" id="how">Как заказать</button><a href="#about">О ресторане</a><a href="#contacts">Контакты</a></nav>
-  <a class="phone" href="tel:+79786807878" aria-label="Позвонить в Пиццаторию"><svg><use href="#phone"/></svg><span>+7 (978) 680-78-78</span></a>
+  <a class="brand" href="#home" aria-label="Pizzatoria — на главную"><img src="logo.svg" alt="Pizzatoria · family cafe" width="110" height="72"></a>
+  <nav id="nav" aria-label="Основное меню">
+    <a href="#menu">Меню</a>
+    <a href="#about">О кафе</a>
+    <button type="button" id="how">Как заказать</button>
+    <a href="#contacts">Контакты</a>
+  </nav>
+  <a class="phone" href="tel:+79786807878" aria-label="Позвонить в Пиццаторию"><svg><use href="#phone"/></svg><span>+7 978 680 78 78</span></a>
   <button class="pill cart" id="cart" aria-label="Открыть корзину"><svg><use href="#bag"/></svg><span>Корзина</span><b id="count">0</b></button>
   <button class="toggle" aria-expanded="false" aria-label="Навигация" aria-controls="nav"><svg><use href="#bars"/></svg></button>
 </div></header>
 <main id="home">
 <section class="hero" aria-label="Пиццатория в Симферополе">
-  <div class="slides">
-    <img class="slide active" src="assets/u0.jpg" alt="Пицца с базиликом и моцареллой" fetchpriority="high">
-    <img class="slide" src="assets/108.jpg" alt="Ньокки в сырном соусе">
-    <img class="slide" src="assets/42.jpg" alt="Веранда Пиццатории">
-  </div>
   <div class="wrap intro">
     <div class="intro-body">
-      <div class="eyebrow"><span class="flag"><i></i><i></i><i></i></span>Семейный ресторан</div>
-      <h1>Пиццатория<svg class="rays" viewBox="0 0 54 54"><path d="M6 27Q10 1 15 3T6 27M17 33Q40 5 43 12T17 33M22 44Q51 33 51 40T22 44"/></svg></h1>
-      <div class="info">
-        <a href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>Симферополь, ул. Маршала Жукова, 2</a>
-        <span><svg><use href="#clock"/></svg>Ежедневно с 10:00 до 23:00</span>
-      </div>
+      <p class="eyebrow">Семейное кафе в Симферополе</p>
+      <h1>Пицца<svg class="rays" aria-hidden="true" viewBox="0 0 60 60"><path d="M5 32Q8 -4 16 2T5 32M16 40Q47 5 51 14T16 40M21 51Q58 39 58 48T21 51"/></svg> <em>на дровах</em></h1>
       <div class="hero-orders">
-        <a href="#menu" class="pill menu-go">Смотреть меню <svg class="down"><use href="#arrow"/></svg></a>
-        <button type="button" class="choose-table" data-reserve>Выбрать столик</button>
+        <a href="#menu" class="pill menu-go">Смотреть меню <svg><use href="#arrow"/></svg></a>
+        <button type="button" class="pill choose-table" data-reserve><svg><use href="#calendar"/></svg>Выбрать столик</button>
+      </div>
+      <div class="info">
+        <a href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>ул. Маршала Жукова, 2</a>
+        <span><svg><use href="#clock"/></svg>Ежедневно 10:00–23:00</span>
       </div>
     </div>
-    <div class="slider-controls">
-      <div class="dots" aria-label="Выбор фотографии"></div>
-      <button class="circle prev" aria-label="Предыдущее фото"><svg><use href="#arrow"/></svg></button>
-      <button class="circle next" aria-label="Следующее фото"><svg><use href="#arrow"/></svg></button>
+    <div class="hero-art">
+      <img class="pizza" src="assets/hero.webp" alt="Пицца с пепперони и свежим базиликом" fetchpriority="high" width="1536" height="1024">
+      <svg class="stamp" viewBox="0 0 160 160" role="img" aria-label="Авторская кухня">
+        <defs>
+          <path id="top-arc" d="M26 80a54 54 0 0 1 108 0"/>
+          <path id="bottom-arc" d="M16 80a64 64 0 0 0 128 0"/>
+          <path id="star" d="m0-6 1.7 4.3L6 0 1.7 1.7 0 6l-1.7-4.3L-6 0l4.3-1.7Z"/>
+        </defs>
+        <path class="seal" d="M156.9 76.2Q152.0 80.0 156.9 83.8Q161.6 88.0 156.2 91.3Q150.6 94.0 154.7 98.7Q158.5 103.8 152.5 105.9Q146.5 107.6 149.6 112.9Q152.3 118.7 146.0 119.6Q139.9 120.0 141.8 125.9Q143.4 132.0 137.1 131.7Q130.9 130.9 131.7 137.1Q132.0 143.4 125.9 141.8Q120.0 139.9 119.6 146.0Q118.7 152.3 112.9 149.6Q107.6 146.5 105.9 152.5Q103.8 158.5 98.7 154.7Q94.0 150.6 91.3 156.2Q88.0 161.6 83.8 156.9Q80.0 152.0 76.2 156.9Q72.0 161.6 68.7 156.2Q66.0 150.6 61.3 154.7Q56.2 158.5 54.1 152.5Q52.4 146.5 47.1 149.6Q41.3 152.3 40.4 146.0Q40.0 139.9 34.1 141.8Q28.0 143.4 28.3 137.1Q29.1 130.9 22.9 131.7Q16.6 132.0 18.2 125.9Q20.1 120.0 14.0 119.6Q7.7 118.7 10.4 112.9Q13.5 107.6 7.5 105.9Q1.5 103.8 5.3 98.7Q9.4 94.0 3.8 91.3Q-1.6 88.0 3.1 83.8Q8.0 80.0 3.1 76.2Q-1.6 72.0 3.8 68.7Q9.4 66.0 5.3 61.3Q1.5 56.2 7.5 54.1Q13.5 52.4 10.4 47.1Q7.7 41.3 14.0 40.4Q20.1 40.0 18.2 34.1Q16.6 28.0 22.9 28.3Q29.1 29.1 28.3 22.9Q28.0 16.6 34.1 18.2Q40.0 20.1 40.4 14.0Q41.3 7.7 47.1 10.4Q52.4 13.5 54.1 7.5Q56.2 1.5 61.3 5.3Q66.0 9.4 68.7 3.8Q72.0 -1.6 76.2 3.1Q80.0 8.0 83.8 3.1Q88.0 -1.6 91.3 3.8Q94.0 9.4 98.7 5.3Q103.8 1.5 105.9 7.5Q107.6 13.5 112.9 10.4Q118.7 7.7 119.6 14.0Q120.0 20.1 125.9 18.2Q132.0 16.6 131.7 22.9Q130.9 29.1 137.1 28.3Q143.4 28.0 141.8 34.1Q139.9 40.0 146.0 40.4Q152.3 41.3 149.6 47.1Q146.5 52.4 152.5 54.1Q158.5 56.2 154.7 61.3Q150.6 66.0 156.2 68.7Q161.6 72.0 156.9 76.2Z"/>
+        <circle cx="80" cy="80" r="71"/>
+        <text><textPath href="#top-arc" startOffset="50%">АВТОРСКАЯ</textPath></text>
+        <text><textPath href="#bottom-arc" startOffset="50%">КУХНЯ</textPath></text>
+        <use href="#star" x="22" y="88"/><use href="#star" x="138" y="88"/>
+        <g stroke-width="2.7">
+          <path d="M38 104h84m-80-4c0-57 76-57 76 0ZM54 100c0-41 52-41 52 0M48 109h64M51 74l9 8m-16 4 11 4m9-27 4 10m12-16v13m16-7-5 10m19 1-10 8m17 4-12 4"/>
+          <path d="M64 50q-4-4 0-8m15 6c-5-7 6-9 1-16m15 18q-4-4 0-8"/>
+        </g>
+        <path fill="currentColor" d="M79 97c-14-4-7-12-8-15q2 1 3 4c0-6 8-7 5-13q8 5 6 13l4-5q6 12-6 16 4-5-2-10 0 4-3 5-1 2 1 5Z"/>
+      </svg>
     </div>
   </div>
 </section>
 <section class="wrap menu" id="menu">
   <div class="menu-line">
-    <h2>Наше <span>меню<svg class="swash" viewBox="0 0 164 15" preserveAspectRatio="none"><path d="M2 11Q43 -3 132 3Q157 5 162 9Q163 11 151 10Q83 5 5 14Q0 14 2 11"/></svg></span></h2>
+    <h2>Наше меню</h2>
     <div class="tools">
       <label class="search"><svg><use href="#search"/></svg><input type="search" placeholder="Поиск по меню" aria-label="Поиск по меню" maxlength="80"></label>
       <button class="circle favorites" aria-label="Избранное" title="Избранное" aria-pressed="false"><svg><use href="#heart"/></svg></button>
     </div>
   </div>
-  <div class="categories" role="group" aria-label="Разделы меню"></div>
+  <div class="category-strip">
+    <button class="circle back" aria-label="Предыдущие разделы" hidden><svg><use href="#chevron"/></svg></button>
+    <div class="categories" role="group" aria-label="Разделы меню"></div>
+    <button class="circle forward" aria-label="Следующие разделы"><svg><use href="#chevron"/></svg></button>
+  </div>
   <div class="subcategories" role="group" aria-label="Уточнить раздел"></div>
   <div id="results"></div>
   <p class="notice">Цены из меню от 1 февраля 2025 года могут измениться. Наличие блюд и итоговую сумму уточнит ресторан. Иллюстрации блюд созданы с помощью ИИ. Подача может отличаться. <button id="paper">Фото меню</button></p>
 </section>
 <section id="about">
   <div class="wrap about-grid">
-    <button class="room" aria-label="Посмотреть фотографии ресторана"><img src="assets/3.jpg" loading="lazy" alt="Зал Пиццатории"><span class="pill">Все фото <svg><use href="#arrow"/></svg></span></button>
-    <div>
-      <h2>О ресторане</h2>
-      <p>«Пиццатория» — семейный ресторан итальянской кухни в Симферополе. Готовим домашнюю пасту, равиоли и лазанью. Для большой компании можно выбрать несколько пицц диаметром 30 см и добавить к каждой любимые ингредиенты.</p>
-      <p>Для маленьких гостей есть детское меню и игровая комната. В тёплое время года можно запросить столик на веранде.</p>
-      <button class="text-link" id="pickup">Как заказать <svg><use href="#arrow"/></svg></button>
+    <div class="story">
+      <div class="eyebrow">О кафе</div>
+      <h2>За одним <em>столом</em></h2>
+      <p>В «Пиццатории» печём пиццу на дровах, готовим домашнюю пасту, равиоли и лазанью. Для маленьких гостей у нас есть детское меню и игровая комната.</p>
+      <p>Выберите место в зале у окна или рядом с открытой кухней. В тёплое время года можно собраться на веранде.</p>
+      <button type="button" class="pill" data-reserve><svg><use href="#calendar"/></svg>Выбрать столик</button>
     </div>
+    <button class="room" aria-label="Посмотреть фотографии кафе">
+      <img src="assets/3.jpg" loading="lazy" alt="Зал Пиццатории">
+      <span class="pill">Все фото <svg><use href="#arrow"/></svg></span>
+    </button>
   </div>
 </section>
+</main>
 <footer id="contacts">
   <div class="wrap">
-    <h2>Контакты</h2>
-    <div class="contacts">
+    <a class="brand" href="#home" aria-label="Pizzatoria — на главную"><img src="logo.svg" alt="Pizzatoria · family cafe" width="110" height="72"></a>
+    <div class="visit-info">
+      <h2>Контакты</h2>
       <a href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/" target="_blank" rel="noopener"><svg><use href="#pin"/></svg>Симферополь, ул. Маршала Жукова, 2</a>
       <span><svg><use href="#clock"/></svg>Ежедневно с 10:00 до 23:00</span>
-      <a href="tel:+79786807878"><svg><use href="#phone"/></svg>+7 (978) 680-78-78</a>
+      <a href="tel:+79786807878"><svg><use href="#phone"/></svg>+7 978 680 78 78</a>
     </div>
-    <div class="bottom"><a class="brand" href="#home"><img src="slice.svg" alt="" loading="lazy">Пиццатория</a>
-    <a target="_blank" rel="noopener" href="https://wa.me/79786807878">WhatsApp</a>
-    <a target="_blank" rel="noopener" href="https://t.me/pizzatoria">Telegram</a>
-    <a target="_blank" rel="noopener" href="https://vk.ru/pizzatoria.simf">ВКонтакте</a>
-    <a target="_blank" rel="noopener" href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/">Яндекс Карты ↗</a></div>
+    <div class="nav-links">
+      <a href="#menu">Меню</a>
+      <button id="pickup">Как заказать</button>
+      <button data-reserve>Выбрать столик</button>
+      <a target="_blank" rel="noopener" href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/">Яндекс Карты ↗</a>
+    </div>
+    <div class="nav-links">
+      <a target="_blank" rel="noopener" href="https://wa.me/79786807878">WhatsApp ↗</a>
+      <a target="_blank" rel="noopener" href="https://t.me/pizzatoria">Telegram ↗</a>
+      <a target="_blank" rel="noopener" href="https://vk.ru/pizzatoria.simf">ВКонтакте ↗<br>@pizzatoria.simf</a>
+    </div>
   </div>
 </footer>
-</main>
 <dialog aria-labelledby="modal-heading"><button class="circle close" aria-label="Закрыть"><svg><use href="#close"/></svg></button><div id="modal"></div></dialog>
 </body></html>

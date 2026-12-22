@@ -98,25 +98,6 @@ toggle.onclick=()=>{
   toggle.innerHTML=svg('close');
 };
 document.addEventListener('click',e=>{if(!e.composedPath().includes(toggle))closeNav()});
-const slides=$$('.slide');
-let current=0;
-function selectSlide(n) {
-  current=(n+slides.length)%slides.length;
-  slides.forEach((s,i)=>{
-    s.classList.toggle('active',i===current);
-    s.setAttribute('aria-hidden',i!==current);
-    $('.dots').children[i].setAttribute('aria-current',i===current);
-  });
-}
-slides.forEach((slide,i)=>{
-  const button=document.createElement('button');
-  button.setAttribute('aria-label',slide.alt);
-  button.onclick=()=>selectSlide(i);
-  $('.dots').append(button);
-});
-selectSlide(0);
-$('.slider-controls .prev').onclick=()=>selectSlide(current-1);
-$('.slider-controls .next').onclick=()=>selectSlide(current+1);
 function swipe(el,move) {
   let start;
   el.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
@@ -126,7 +107,6 @@ function swipe(el,move) {
     if(Math.abs(dx)>55&&Math.abs(dx)>2*Math.abs(dy))move(dx<0?1:-1);
   });
 }
-swipe($('.hero'),d=>selectSlide(current+d));
 swipe(dialog,d=>{if(mode==='gallery')changePhoto(d)});
 
 const tabs = $('.categories');
@@ -138,13 +118,35 @@ categories.forEach((name,i)=>{
   b.onclick=()=>chooseCategory(i);
   tabs.append(b);
 });
+// Keep the overflow controls tied to the visible portion of the menu.
+const previous = $('.category-strip .back');
+const next = $('.category-strip .forward');
+function updateArrows() {
+  previous.hidden = tabs.scrollLeft <= 1;
+  next.hidden = tabs.scrollLeft + tabs.clientWidth >= tabs.scrollWidth - 1;
+}
+previous.onclick = () => tabs.scrollBy({left:-tabs.clientWidth * .72});
+next.onclick = () => tabs.scrollBy({left:tabs.clientWidth * .72});
+tabs.addEventListener('scroll', updateArrows);
+new ResizeObserver(updateArrows).observe(tabs);
+document.fonts.ready.then(updateArrows);
+function revealCategory(button) {
+  const offset = button.getBoundingClientRect().left - tabs.getBoundingClientRect().left;
+  if (offset < 52 || offset + button.offsetWidth > tabs.clientWidth - 52) {
+    tabs.scrollBy({left:offset + (button.offsetWidth - tabs.clientWidth) / 2});
+  }
+}
+tabs.addEventListener('focusin', e => {
+  if (e.target.matches(':focus-visible')) revealCategory(e.target);
+});
 function chooseCategory(i) {
+  if (i >= 0) revealCategory(tabs.children[i]);
   subcategory='';
   category=i;
   search.value='';
   renderMenu();
-  if($('#results').getBoundingClientRect().top>window.innerHeight-180) {
-    tabs.scrollIntoView({block:'start'});
+  if($('#results').getBoundingClientRect().top>window.innerHeight-160) {
+    $('#menu').scrollIntoView({block:'start'});
   }
 }
 function showFilters(group) {
@@ -175,7 +177,7 @@ function product(item) {
   const {name,price,desc,id,key}=item;
   return `<article class="card" data-id="${id}">
     <button class="photo" data-detail aria-label="Подробнее: ${name}">${dishPhoto(item,'food')}</button>
-    <button class="description" data-detail><h3>${name}</h3>${item.group==='Пицца'?'<span class="customize">30 см · Выбрать добавки</span>':''}${desc?'<p>'+desc+'</p>':''}</button>
+    <button class="description" data-detail><h3>${name}</h3>${item.group==='Пицца'?'<span class="customize">30 см · Добавки '+svg('chevron')+'</span>':''}${desc?'<p>'+desc+'</p>':''}</button>
     <button class="circle save" aria-label="В избранное: ${name}" aria-pressed="${saved.has(key)}">${svg('heart')}</button>
     <div class="actions"><span class="price">${rub(price)}</span><div class="control">${quantity(item)}</div></div>
   </article>`;
@@ -351,7 +353,7 @@ function changePhoto(delta){
 function openGallery(data){
   gallery=data;page=0;changePhoto(0);show('gallery');
 }
-$('.room').onclick=()=>openGallery([[3,'Зал'],[38,'Столики в зале'],[37,'У окна'],[42,'Веранда'],[36,'Веранда'],[41,'Бар'],[97,'Вход']]);
+$('.room').onclick=()=>openGallery([[3,'Зал'],[38,'Столики в зале'],[37,'У окна'],[42,'Веранда'],[36,'Веранда'],[41,'Бар'],[97,'Вход'],[108,'Ньокки в сырном соусе'],['u0','Пицца с базиликом и моцареллой']]);
 const albumTitles=['Обложка','О кафе','Классическая пицца','Фирменная пицца','Добавки','Холодные закуски','Горячие закуски','Супы','Салаты','Паста','Равиоли и лазанья','Горячие блюда','Детское и гарниры','Десерты','Кофе','Чай и какао','Напитки','Контакты'];
 $('#paper').onclick=()=>openGallery(albumTitles.map((title,i)=>['tg'+(165+i),title]));
 document.addEventListener('keydown',e=>{
