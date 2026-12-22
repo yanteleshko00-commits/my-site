@@ -51,7 +51,7 @@ nav{gap:clamp(22px,2.6vw,48px);margin:auto;font-weight:550}
 nav a,nav button,.phone{white-space:nowrap}
 .phone{font-size:clamp(16px,1.3vw,20px);font-weight:650;gap:10px;letter-spacing:-.02em}
 .phone svg{color:var(--red);width:20px}
-.cart{min-height:48px;padding:0 18px 0 20px;gap:10px}
+.cart{white-space:nowrap;min-height:48px;padding:0 18px 0 20px;gap:10px}
 .cart b{background:var(--cream);color:var(--red);border-radius:24px;min-width:22px;padding:0 5px;font:700 13px/22px Onest,sans-serif}
 .toggle{display:none}
 
@@ -88,8 +88,9 @@ h1 em{display:block;letter-spacing:-.043em}
 .search input{background:none;border:none;width:100%;min-width:0;color:var(--ink);padding:0;outline:none;font-size:15px}
 .search:focus-within{border-color:var(--red)}
 .search input::placeholder{color:var(--muted)}
-.category-strip{position:relative;margin:26px 0 28px}
-.category-strip .circle{position:absolute;top:50%;transform:translateY(-50%);z-index:1;box-shadow:0 0 0 5px var(--cream)}
+.category-strip{position:sticky;top:var(--bar);display:flex;align-items:center;gap:12px;background:var(--cream);padding:14px 0;margin:12px 0 14px;z-index:2;box-shadow:0 0 0 1px var(--cream)}
+.category-track{position:relative;min-width:0;flex:1}
+.category-track .circle{position:absolute;top:50%;transform:translateY(-50%);z-index:1;box-shadow:0 0 0 5px var(--cream)}
 .category-strip .back{left:0}
 .category-strip .forward{right:0}
 .categories{gap:10px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth}
@@ -123,27 +124,50 @@ h3{font-size:clamp(21px,1.6vw,25px);letter-spacing:-.035em;line-height:1.2;overf
 .actions{margin-top:auto;padding:17px 2px 0}
 .price{font-weight:700;font-size:21px;white-space:nowrap;letter-spacing:-.03em}
 .add,.qty{border:none;background:var(--blush);color:var(--red);height:42px}
-.add{width:42px;color:white;background:var(--red)}
+.add{display:inline-flex;justify-content:center;align-items:center;gap:7px;padding:0 16px;font-size:14px;width:auto;border-radius:40px;color:var(--red);background:var(--blush);font-weight:650}
+.add svg{width:18px}
+.diameter{position:absolute;bottom:10px;left:10px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:20px;color:var(--ink);background:var(--cream)}
+.add:hover{color:white}
 .qty{display:flex;align-items:center;justify-content:space-between;min-width:104px;font-weight:700;border-radius:32px}
 .qty button{width:38px;height:100%;border-radius:50%}
 .qty svg{width:18px}
 .notice{border-top:1px solid var(--line);margin-top:38px;padding-top:22px;line-height:1.65}
-.notice button{border-bottom:1px solid currentColor;color:var(--red-dark);font-weight:600}
+.directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+.directory button{background:var(--tint);display:flex;align-items:center;gap:10px;padding:12px 15px;min-height:54px;border-radius:15px;font-weight:600}
+.directory svg{color:var(--red)}
+.directory [aria-pressed=true]{background:var(--red);color:white}
+.directory [aria-pressed=true] svg{color:white}
+.menu-more{margin-top:42px;display:flex;justify-content:center;gap:14px}
+.menu-more .pill{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.menu-more [data-browse]{color:var(--red);border-color:var(--red)}
+.menu-more svg{width:20px}
+.menu-more .pill:hover{background:var(--blush);border-color:var(--red);color:var(--red)}
 .empty{text-align:center;padding:58px 0;display:grid;gap:18px;justify-items:center}
 
 /* The cafe */
 #about{background:var(--tint);padding:6vw 0}
 .about-grid{display:grid;grid-template-columns:1fr 1.24fr;align-items:center;gap:8%}
 .story h2{margin:16px 0 24px}
-.room{position:relative;height:100%;min-height:330px}
-.room img{height:100%;position:absolute;inset:0;border-radius:20px}
+.album{display:grid;grid-template-columns:1.75fr 1fr;grid-template-rows:1fr 1fr;gap:12px;height:100%;min-height:380px}
+.album button{position:relative;border-radius:18px;overflow:hidden}
+.album img{position:absolute;inset:0;height:100%;transition:transform .4s}
+.room{grid-row:span 2}
+.room img{object-position:72% center}
 .room span{position:absolute;bottom:20px;left:20px;color:var(--ink);background:var(--cream)}
-.about-grid p,.help p{font-size:17px;line-height:1.65;margin-top:14px;font-weight:400}
+.about-grid p{font-size:17px;line-height:1.65;margin-top:14px;font-weight:400}
 .story .pill{margin-top:25px}
-footer .wrap{padding:64px 0;display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
+footer{background:#95271f;color:var(--cream)}
+footer::before{background-color:var(--tint)}
+footer .brand img{filter:brightness(0) invert(96%) sepia(8%) saturate(390%)}
+footer .visit-info svg{color:currentColor}
+footer a:hover,footer button:hover{text-decoration:underline;text-underline-offset:4px}
+footer .wrap{padding:60px 0 50px;display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
 footer .brand img{height:95px}
 .visit-info,.nav-links{display:grid;justify-items:start;gap:14px;align-content:start}
-.visit-info h2{font-size:34px;margin-bottom:6px}
+.visit-info h2,.nav-links strong{font:var(--serif);font-size:27px;margin-bottom:6px}
+footer .colophon{padding:21px 0;border-top:1px solid #fff5;font-weight:400;font-size:14px;align-items:center;gap:12px}
+.colophon a{display:flex;gap:8px;align-items:center}
+.colophon svg{width:18px;transform:rotate(-90deg)}
 .visit-info>*{gap:9px}
 
 /* Dish details, basket and photo viewer */
@@ -161,7 +185,19 @@ dialog::backdrop{background:#1911099c;backdrop-filter:blur(4px)}
 .detail-photo .illustration{object-fit:contain}
 .photo-caption{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:16px}
 .photo-caption button{color:var(--red-dark);font-weight:600}
-#modal .photo-caption+h2{padding:0}
+#modal .dish-content h2{padding:0;margin:10px 0;overflow-wrap:anywhere}
+.dish-content .eyebrow{justify-content:start;font-size:12px}
+.dish-content .eyebrow:before{display:none}
+#modal .order-option{display:flex;align-items:center;gap:16px;text-align:left;background:var(--tint);padding:20px 16px;border-radius:18px;margin-top:18px;font-size:15px;font-weight:400}
+.order-option svg{color:var(--red)}
+.order-option svg:first-child{width:28px;height:28px}
+.order-option strong{display:block;font-size:19px;letter-spacing:-.03em;margin-bottom:4px}
+#modal .help p{font-size:15px;margin-top:20px}
+#modal .line .title{min-width:0;overflow-wrap:anywhere}
+#modal .summary{border-radius:16px;background:var(--tint);padding:16px}
+#modal .summary span:last-child{white-space:nowrap}
+#modal .clear{display:block;margin:20px auto 0}
+#modal .empty>svg{width:52px;height:52px;stroke-width:1.35;color:var(--red)}
 #modal .detail{margin-top:13px}
 #modal .detail .pill{width:auto;margin:0}
 #modal .line{padding:15px 0;border-bottom:1px solid var(--line)}
@@ -174,7 +210,7 @@ dialog::backdrop{background:#1911099c;backdrop-filter:blur(4px)}
 #modal .links{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:17px;flex-wrap:wrap;font-size:14px}
 .links>*{border-bottom:1px solid}
 #modal .send{margin-top:0}
-#modal .clear{font-size:14px;text-decoration:underline;color:var(--muted);margin:10px 0}
+#modal .clear{font-size:14px;text-decoration:underline;color:var(--muted)}
 dialog.gallery{max-width:min(1000px,96vw);background:#201c18;color:white}
 .gallery .close{color:var(--ink)}
 .gallery #modal{padding:0}
@@ -194,14 +230,16 @@ dialog.gallery{max-width:min(1000px,96vw);background:#201c18;color:white}
 .customize{display:block;margin-top:7px;font-size:13px;font-weight:600;color:var(--red-dark)}
 #modal [hidden]{display:none}
 .toppings{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.toppings summary{cursor:pointer;padding:12px 0;font-weight:700}
-.toppings summary span{color:var(--red-dark);float:right}
+.toppings summary{cursor:pointer;padding:13px 0;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+.toppings summary::-webkit-details-marker{display:none}
+.toppings summary::after{content:'';width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 3px 4px 4px}
+.toppings[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}
+.toppings summary span{color:var(--red-dark);margin-left:auto;font-size:14px}
 .options{max-height:clamp(134px,28vh,285px);overflow:auto;padding-right:6px;scrollbar-color:var(--muted) var(--line)}
 .options label{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:14px}
 .options input{width:18px;height:18px;flex:none;accent-color:var(--red-dark)}
 .options b{white-space:nowrap;margin-left:auto}
 @media(max-width:560px){
-  .line .cart-photo{display:none}
   .customize{font-size:12px}
   .gallery-bar{display:grid;grid-template-columns:36px 1fr 36px;text-align:center;gap:5px}
   .gallery-bar .prev,.gallery-bar .next{grid-row:1/3}
@@ -218,13 +256,30 @@ dialog:has(.detail) .close{position:sticky;display:grid;top:10px;left:auto;margi
 #modal .detail:has(.toppings[open]) .actions{position:sticky;bottom:0;background:var(--cream);padding:10px 0}
 
 @media(hover:hover){
-  nav button:hover,nav a:hover,.phone:hover,.circle:hover,footer a:hover,footer button:hover,.info a:hover,.description:hover h3{color:var(--red)}
+  nav button:hover,nav a:hover,.phone:hover,.circle:hover,.info a:hover,.description:hover h3{color:var(--red)}
   .pill:hover,.add:hover,.qty button:hover{background:var(--red-dark);color:#fff}
   .choose-table:hover{background:var(--ink)}
   .menu-go:hover svg{transform:translateX(4px)}
-  .photo:hover img{transform:scale(1.055)}
+  .photo:hover img,.album button:hover img{transform:scale(1.055)}
+  #modal .order-option:hover,.directory button[aria-pressed=false]:hover{background:var(--blush);color:var(--red-dark)}
+  .hero-art:hover .stamp{transform:rotate(-5deg)}
+  .hero-art .stamp{transition:transform .5s ease}
+  nav a,nav button{position:relative}
+  nav a::after,nav button::after{content:'';position:absolute;inset:auto 0 -4px;height:2px;background:var(--red);transform:scaleX(0);transition:transform .22s}
+  nav a:hover::after,nav button:hover::after{transform:scaleX(1)}
   .subcategories button[aria-pressed=false]:hover{color:var(--red-dark)}
   .categories button:hover,.circle:hover{border-color:var(--red)}
+}
+@media(min-width:861px){
+  dialog:has(.dish-view){max-width:min(890px,94vw)}
+  .dish-view{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+  .dish-visual{position:sticky;align-self:start;top:32px}
+  #modal .dish-view .detail-photo{margin:0 0 12px;width:100%;height:auto;max-height:none;aspect-ratio:380/252;border-radius:18px;overflow:hidden}
+  #modal .dish-view .detail-photo>*{aspect-ratio:380/252}
+  #modal .dish-content .eyebrow{min-height:25px;padding-right:44px}
+  #modal .dish-content h2{font-size:35px}
+  #modal .detail:has(.toppings[open]) .actions{position:static}
+  .dish-visual .photo-caption{margin-bottom:0}
 }
 @media(max-width:1180px){
   :root{--gutter:4.5vw}
@@ -280,16 +335,24 @@ dialog:has(.detail) .close{position:sticky;display:grid;top:10px;left:auto;margi
   .menu{padding:28px 0 44px}
   h2{font-size:39px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
-  .category-strip{margin:20px 0}
+  .category-strip{margin:9px 0;padding:11px 0;gap:8px}
   .categories{gap:7px}
   .categories button{font-size:14px;min-height:44px;padding:0 15px}
   .search{width:190px}
   .about-grid{display:flex;flex-direction:column;gap:26px}
   .story .eyebrow{justify-content:start}
-  .room{min-height:0;aspect-ratio:1.6;width:100%}
+  .album{width:100%;height:auto;min-height:0;aspect-ratio:1.4;gap:8px}
+  .album button{border-radius:13px}
+  .room span{bottom:12px;left:12px;min-height:40px;padding:0 14px;font-size:14px;gap:7px}
+  .cart.filled span{display:inline;font-size:clamp(12px,3.55vw,14px)}
+  .cart.filled{padding:0 10px;gap:6px}
+  .colophon span:nth-child(2){display:none}
+  .add{width:42px;height:42px;color:white;background:var(--red);padding:0}
+  .add span{display:none}
   #about,footer .wrap{padding:44px 0}
   .visit-info{width:100%}
   footer .wrap{font-size:15px;gap:25px}
+  .nav-links strong{font-size:23px}
 }
 @media(max-width:560px){
   .menu-line h2{font-size:clamp(32px,9.7vw,39px)}
@@ -313,17 +376,27 @@ dialog:has(.detail) .close{position:sticky;display:grid;top:10px;left:auto;margi
   .card p{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .actions{padding:12px 1px 0;gap:3px;flex-wrap:wrap}
   .price{font-size:17px}
-  .card .qty{min-width:81px;font-size:14px}
-  .card .qty button{width:27px}
+  .card .qty{min-width:94px;font-size:14px}
+  .card .qty button{width:37px}
   .card .qty svg{width:15px}
-  .add,.qty{height:36px}
-  .add{width:36px}
+  .add,.qty{height:42px}
   .add svg{width:18px}
   .notice{font-size:13px}
   #modal{padding:23px 18px}
   #modal .detail-photo{margin:-23px -18px 12px;width:calc(100% + 36px)}
   #modal h2{font-size:31px}
-  .line img{display:none}
+  .line .cart-photo{display:block;width:44px;height:44px;flex-shrink:0}
+  .line{gap:8px}
+  #modal .summary{padding:12px;font-size:17px}
+  .line .qty{min-width:96px;font-size:15px}
+  .line .qty button{width:36px}
+  .diameter{left:6px;bottom:6px;padding:3px 7px;font-size:11px}
+  .menu-more{margin-top:26px;gap:8px}
+  .menu-more .pill{padding:0 12px;gap:7px;font-size:14px}
+  .directory{gap:8px}
+  .directory button{font-size:14px;min-height:49px;gap:6px;padding:9px}
+  .directory svg{width:19px}
+  #modal .order-option{gap:10px;padding:14px;font-size:14px}
   .line strong{font-size:15px}
   .gallery .circle{width:36px;height:36px}
   .gallery-bar{padding:12px}
@@ -342,9 +415,26 @@ dialog:has(.detail) .close{position:sticky;display:grid;top:10px;left:auto;margi
   .info{display:grid;font-size:13px;gap:6px;justify-items:center}
   .menu-line h2{font-size:30px}
   .hero-orders svg{display:none}
-  .card .qty{min-width:72px}
-  .card .qty button{width:24px}
+  .directory button{padding:8px 6px;font-size:13px}
+  .menu-more .pill{font-size:13px;padding:0 8px;gap:5px}
+  .menu-more svg{width:16px}
+  .line .cart-photo{width:34px;height:34px}
+  .card .actions{gap:2px;padding-inline:0}
+  #modal .summary{font-size:16px}
+  .cart.filled svg{display:none}
+  .card .price{font-size:15px}
+  .card .qty{min-width:86px}
+  .card .qty button{width:33px}
   footer .wrap{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes lift{from{transform:translateY(8px);opacity:0}}
+  @keyframes settle{from{transform:rotate(-22deg) scale(.9)}}
+  .intro-body{animation:lift .48s ease-out}
+  .stamp{animation:settle .75s ease-out}
+  dialog[open]{animation:lift .18s ease-out}
+  .card .qty{animation:lift .15s ease-out}
+  .pill:active,.card .add:active{transform:scale(.97)}
 }
 @media(prefers-reduced-motion:reduce){
   html,.categories{scroll-behavior:auto}

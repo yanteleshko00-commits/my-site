@@ -3,16 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="format-detection" content="telephone=no">
   <meta name="theme-color" content="#fcf8f0">
   <title>Pizzatoria — пицца на дровах и авторская кухня в Симферополе</title>
   <meta name="description" content="Меню Пиццатории в Симферополе. Пицца, домашняя паста, равиоли и десерты. Заявки на столик и самовывоз с ул. Маршала Жукова, 2. Ежедневно с 10:00 до 23:00.">
+  <meta property="og:title" content="Pizzatoria — семейное кафе в Симферополе">
+  <meta property="og:description" content="Пицца на дровах и авторская кухня. Выберите столик в кафе или закажите блюда с собой.">
+  <meta property="og:image" content="https://yanteleshko00-commits.github.io/my-site/pizzatoria/assets/hero.webp">
+  <meta property="og:locale" content="ru_RU">
   <link rel="icon" href="favicon.svg">
   <link rel="preload" href="fonts/PlayfairDisplay.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/PlayfairDisplay-Italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
-  <script defer src="menu.js?v=6"></script><script defer src="booking.js?v=6"></script>
-  <script defer src="app.js?v=6"></script><script defer src="checkout.js?v=6"></script>
-  <link rel="stylesheet" href="checkout.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
+  <script defer src="menu.js?v=7"></script><script defer src="booking.js?v=7"></script>
+  <script defer src="app.js?v=7"></script><script defer src="checkout.js?v=7"></script>
+  <link rel="stylesheet" href="checkout.css?v=7">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -42,6 +47,8 @@
  <symbol id="drink" viewBox="0 0 24 24"><path d="M5 7h14l-2 14H7zM4 7h16m-8 4 3-9h4M6 12q3-1 6 0t6 0"/></symbol>
  <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1"/></symbol>
  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="tiles" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.7"/></symbol>
+ <symbol id="camera" viewBox="0 0 24 24"><path d="M3 9q0-2 2-2h2l2-3h6l2 3h2q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
 </defs>
 </svg>
 <header><div class="wrap bar">
@@ -102,13 +109,20 @@
     </div>
   </div>
   <div class="category-strip">
-    <button class="circle back" aria-label="Предыдущие разделы" hidden><svg><use href="#chevron"/></svg></button>
-    <div class="categories" role="group" aria-label="Разделы меню"></div>
-    <button class="circle forward" aria-label="Следующие разделы"><svg><use href="#chevron"/></svg></button>
+    <button class="circle browse" data-browse title="Все разделы" aria-label="Все разделы меню" aria-haspopup="dialog"><svg><use href="#tiles"/></svg></button>
+    <div class="category-track">
+      <button class="circle back" aria-label="Предыдущие разделы" hidden><svg><use href="#chevron"/></svg></button>
+      <div class="categories" role="group" aria-label="Разделы меню"></div>
+      <button class="circle forward" aria-label="Следующие разделы"><svg><use href="#chevron"/></svg></button>
+    </div>
   </div>
   <div class="subcategories" role="group" aria-label="Уточнить раздел"></div>
   <div id="results"></div>
-  <p class="notice">Цены из меню от 1 февраля 2025 года могут измениться. Наличие блюд и итоговую сумму уточнит ресторан. Иллюстрации блюд созданы с помощью ИИ. Подача может отличаться. <button id="paper">Фото меню</button></p>
+  <div class="menu-more">
+    <button class="pill" data-browse aria-haspopup="dialog"><svg><use href="#tiles"/></svg>Все разделы меню</button>
+    <button class="pill" id="paper"><svg><use href="#camera"/></svg>Фото меню</button>
+  </div>
+  <p class="notice">Цены из меню от 1 февраля 2025 года могут измениться. Наличие блюд и итоговую сумму уточнит ресторан. Иллюстрации блюд созданы с помощью ИИ. Подача может отличаться.</p>
 </section>
 <section id="about">
   <div class="wrap about-grid">
@@ -119,10 +133,14 @@
       <p>Выберите место в зале у окна или рядом с открытой кухней. В тёплое время года можно собраться на веранде.</p>
       <button type="button" class="pill" data-reserve><svg><use href="#calendar"/></svg>Выбрать столик</button>
     </div>
-    <button class="room" aria-label="Посмотреть фотографии кафе">
-      <img src="assets/3.jpg" loading="lazy" alt="Зал Пиццатории">
-      <span class="pill">Все фото <svg><use href="#arrow"/></svg></span>
-    </button>
+    <div class="album">
+      <button class="room" data-room="0" aria-label="Посмотреть фотографии кафе">
+        <img src="assets/3.jpg" loading="lazy" alt="Зал Пиццатории">
+        <span class="pill"><svg><use href="#camera"/></svg>Все фото</span>
+      </button>
+      <button data-room="4" aria-label="Посмотреть веранду"><img src="assets/36.jpg" loading="lazy" alt="Веранда"></button>
+      <button data-room="5" aria-label="Посмотреть бар"><img src="assets/41.jpg" loading="lazy" alt="Бар"></button>
+    </div>
   </div>
 </section>
 </main>
@@ -136,16 +154,23 @@
       <a href="tel:+79786807878"><svg><use href="#phone"/></svg>+7 978 680 78 78</a>
     </div>
     <div class="nav-links">
+      <strong>Гостям</strong>
       <a href="#menu">Меню</a>
       <button id="pickup">Как заказать</button>
       <button data-reserve>Выбрать столик</button>
-      <a target="_blank" rel="noopener" href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/">Яндекс Карты ↗</a>
+      <a target="_blank" rel="noopener" href="https://yandex.ru/maps/org/pitstsatoriya/114901849998/">Открыть на карте ↗</a>
     </div>
     <div class="nav-links">
+      <strong>Мы на связи</strong>
       <a target="_blank" rel="noopener" href="https://wa.me/79786807878">WhatsApp ↗</a>
       <a target="_blank" rel="noopener" href="https://t.me/pizzatoria">Telegram ↗</a>
-      <a target="_blank" rel="noopener" href="https://vk.ru/pizzatoria.simf">ВКонтакте ↗<br>@pizzatoria.simf</a>
+      <a target="_blank" rel="noopener" href="https://vk.ru/pizzatoria.simf">ВКонтакте ↗</a>
     </div>
+  </div>
+  <div class="wrap colophon">
+    <span>Pizzatoria · family cafe</span>
+    <span>Симферополь</span>
+    <a href="#home">Наверх <svg><use href="#arrow"/></svg></a>
   </div>
 </footer>
 <dialog aria-labelledby="modal-heading"><button class="circle close" aria-label="Закрыть"><svg><use href="#close"/></svg></button><div id="modal"></div></dialog>
